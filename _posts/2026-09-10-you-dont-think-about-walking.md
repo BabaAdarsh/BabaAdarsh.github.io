@@ -21,7 +21,7 @@ The evidence for this is old and startling. In 1911, Thomas Graham Brown took a 
 Brown proposed a model so simple it still anchors the field: the half-center. Imagine two pools of neurons, one driving the muscles that flex the limb, one driving the muscles that extend it, wired to inhibit each other. When the flexor pool is active it silences the extensor pool, but it slowly fatigues, the extensor pool escapes and takes over, silences the flexor, fatigues in turn, and so on. Two cells taking turns is all it takes to keep time.
 
 <figure>
-<img src="/assets/img/blog/cpg.png" alt="A half-center circuit and the alternating rhythmic output it produces">
+<img src="/assets/img/blog/cpg.png" alt="A half-center circuit and the alternating rhythmic output it produces" width="1400" height="560" loading="lazy" decoding="async">
 <figcaption>Left: the half-center idea. Two pools, flexor and extensor, inhibit each other, so they alternate. Right: the rhythmic output of a simple oscillator model, one pool then the other, the basic beat of stepping. No brain, no sensory timing signal, just a circuit that keeps time.</figcaption>
 </figure>
 

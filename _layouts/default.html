@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if page.title %}{{ page.title }} · {{ site.title }}{% else %}{{ site.title }} · Computational Neuroscience{% endif %}</title>
-  {% capture page_desc %}{{ page.excerpt | default: site.description | strip_html | strip_newlines | truncate: 200 }}{% endcapture %}
+  {% if page.layout == 'post' %}{% capture page_desc %}{% include summary.html html=page.content length=200 %}{% endcapture %}{% endif %}
+  {% if page_desc == nil or page_desc == "" %}{% capture page_desc %}{{ page.description | default: site.description | strip_html | strip_newlines | truncate: 200 }}{% endcapture %}{% endif %}
   {% capture page_title %}{% if page.title %}{{ page.title }} · {{ site.title }}{% else %}{{ site.title }} · Computational Neuroscience{% endif %}{% endcapture %}
   <meta name="description" content="{{ page_desc }}">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
@@ -34,21 +35,18 @@
   <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
 </head>
 <body>
+  <a class="skip-link" href="#content">Skip to content</a>
   <header class="site-header">
-    <nav class="container">
+    <nav class="container" aria-label="Main">
       <a class="site-name" href="{{ '/' | relative_url }}">Adarsh Kumar</a>
-      <div class="nav-links">
-        <a href="{{ '/research/' | relative_url }}">Research</a>
-        <a href="{{ '/publications/' | relative_url }}">Publications</a>
-        <a href="{{ '/projects/' | relative_url }}">Projects</a>
-        <a href="{{ '/reading/' | relative_url }}">Reading</a>
-        <a href="{{ '/blog/' | relative_url }}">Blog</a>
-        <a href="{{ '/cv/' | relative_url }}">CV</a>
-        <a href="{{ '/teaching/' | relative_url }}">Teaching</a>
-      </div>
+      <ul class="nav-links">
+        {%- for item in site.data.navigation %}
+        <li><a href="{{ item.url | relative_url }}"{% if page.url == item.url or page.url contains item.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+        {%- endfor %}
+      </ul>
     </nav>
   </header>
-  <main class="container">
+  <main class="container" id="content">
     {{ content }}
   </main>
   <footer class="site-footer">

@@ -1,0 +1,9 @@
+{%- comment -%}
+  First real paragraph of a post, as plain text. Skips the series note box and
+  any HTML comments, which are not wrapped in <p>. Usage:
+  {% include summary.html html=post.content length=200 %}
+{%- endcomment -%}
+{%- assign _parts = include.html | split: '<p>' -%}
+{%- assign _first = _parts[1] | split: '</p>' | first -%}
+{%- assign _len = include.length | default: 200 -%}
+{{- _first | strip_html | strip_newlines | truncate: _len -}}

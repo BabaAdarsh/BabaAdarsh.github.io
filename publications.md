@@ -13,8 +13,8 @@ permalink: /publications/
 <div class="pub">
 <span class="title">Contextual cues and transition statistics drive expression of competing motor memories</span><br>
 <span class="authors"><span class="me">Kumar, A.</span>*, Deva Kumar, A.*, Sannamath, S., &amp; Kumar, N. (2026)</span><br>
-<span class="venue">iScience</span>, 29(7)
-<span class="links"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13355677/">article</a> · <a href="https://www.biorxiv.org/content/10.1101/2025.09.08.674705v1">preprint</a></span>
+<span class="venue">iScience</span>, 29(7), 116281
+<span class="links"><a href="https://doi.org/10.1016/j.isci.2026.116281">doi</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13355677/">full text</a> · <a href="https://www.biorxiv.org/content/10.1101/2025.09.08.674705v1">preprint</a></span>
 </div>
 
 <div class="pub">

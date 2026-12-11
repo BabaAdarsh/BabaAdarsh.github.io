@@ -19,7 +19,7 @@ Most of the time you have an effortless feeling of agency: the sense that your a
 We have already met the machinery. When you send a motor command, the brain also sends a copy of that command, an efference copy, to a forward model that predicts the sensory consequences (Sperry, 1950; von Holst and Mittelstaedt, 1950). If the sensations that arrive match the prediction, the brain concludes: this was me. And it does something telling with that conclusion. It turns the volume down.
 
 <figure>
-<img src="/assets/img/blog/agency.png" alt="A comparator tags self-produced sensations as 'me' and attenuates them">
+<img src="/assets/img/blog/agency.png" alt="A comparator tags self-produced sensations as 'me' and attenuates them" width="1400" height="602" loading="lazy" decoding="async">
 <figcaption>Left: a copy of your motor command predicts the touch you are about to cause. A comparator checks the prediction against the actual sensation. A match is tagged as self and dampened; a mismatch is tagged as coming from the world. Right: because self-produced touch is predicted and cancelled, it feels weaker than the identical touch delivered by someone else, which is why you cannot tickle yourself.</figcaption>
 </figure>
 

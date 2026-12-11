@@ -19,7 +19,7 @@ It is also, we now think, the wrong metaphor.
 The keyboard idea has a respectable origin. In the early 1980s, Apostolos Georgopoulos and colleagues recorded from motor cortex while monkeys reached in different directions and found that many neurons had a preferred direction: a cell might fire hardest for reaches up and to the right, less for other directions, in a smooth cosine-shaped tuning curve (Georgopoulos et al., 1982). Add up the votes of the whole population, each cell pointing toward its preferred direction and shouting in proportion to its firing, and the sum, the "population vector," pointed almost exactly the way the arm was about to go (Georgopoulos, Schwartz and Kettner, 1986).
 
 <figure>
-<img src="/assets/img/blog/georgopoulos.png" alt="Cosine directional tuning and the population vector">
+<img src="/assets/img/blog/georgopoulos.png" alt="Cosine directional tuning and the population vector" width="1400" height="616" loading="lazy" decoding="async">
 <figcaption>Left: each neuron fires according to a cosine tuning curve, peaking at its preferred direction. Right: for a movement at 50°, every neuron casts a vote toward its preferred direction scaled by its firing; the sum (the population vector, teal) lands almost exactly on the true movement direction (gold). Computed directly from the cosine tuning equations.</figcaption>
 </figure>
 
@@ -55,7 +55,7 @@ Here is the part I find genuinely striking, and it is where a small piece of cod
 Take an artificial network, a few dozen interconnected units with no built-in knowledge of brains, and train it to do one thing: produce the muscle-like outputs for reaching in different directions. Never tell it anything about rotations. Train it only to make good reaches. When you then look inside it and ask the Stanford question, where is the population headed next, you find the same rotations that motor cortex shows (an effect first demonstrated by Sussillo et al., 2015).
 
 <figure>
-<img src="/assets/img/projects/task-trained-rnn.png" alt="A trained network's reaches and its rotational population dynamics">
+<img src="/assets/img/projects/task-trained-rnn.png" alt="A trained network's reaches and its rotational population dynamics" width="1820" height="602" loading="lazy" decoding="async">
 <figcaption>A recurrent network trained only to produce reaches (middle) develops low-dimensional rotational population dynamics (right), the same structure found in monkey motor cortex. Built with my <a href="https://github.com/BabaAdarsh/task-trained-rnn">task-trained-rnn</a> toolbox.</figcaption>
 </figure>
 

@@ -1,9 +1,35 @@
 ---
 layout: default
 ---
+{%- assign series_tag = "mind in motion" -%}
+{%- assign in_series = false -%}
+{%- if page.tags contains series_tag -%}{%- assign in_series = true -%}{%- endif -%}
 <article class="post">
   <h1>{{ page.title }}</h1>
   <p class="post-meta">{{ page.date | date: "%B %-d, %Y" }}{% if page.tags.size > 0 %} · {{ page.tags | join: ", " }}{% endif %}</p>
   {{ content }}
-  <p class="back-link"><a href="{{ '/blog/' | relative_url }}">← All posts</a></p>
+
+  {%- if in_series %}
+  {%- assign series = site.posts | where_exp: "p", "p.tags contains series_tag" | sort: "date" -%}
+  {%- for p in series -%}
+    {%- if p.url == page.url -%}
+      {%- assign part = forloop.index -%}
+      {%- assign prev_index = forloop.index0 | minus: 1 -%}
+      {%- assign next_index = forloop.index0 | plus: 1 -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if prev_index >= 0 -%}{%- assign prev_post = series[prev_index] -%}{%- else -%}{%- assign prev_post = nil -%}{%- endif -%}
+  {%- assign next_post = series[next_index] -%}
+  <nav class="post-nav" aria-label="Mind in Motion series">
+    <div class="prev">{% if prev_post %}<span class="label">Previous in the series</span><a href="{{ prev_post.url | relative_url }}">{{ prev_post.title }}</a>{% endif %}</div>
+    <div class="next">{% if next_post %}<span class="label">Next in the series</span><a href="{{ next_post.url | relative_url }}">{{ next_post.title }}</a>{% endif %}</div>
+  </nav>
+  <p class="post-nav-series"><em>Mind in Motion</em>, part {{ part }} of {{ series.size }}. <a href="{{ '/blog/#mind-in-motion' | relative_url }}">See the whole series</a>.</p>
+  {%- else %}
+  <nav class="post-nav" aria-label="More posts">
+    <div class="prev">{% if page.previous %}<span class="label">Older post</span><a href="{{ page.previous.url | relative_url }}">{{ page.previous.title }}</a>{% endif %}</div>
+    <div class="next">{% if page.next %}<span class="label">Newer post</span><a href="{{ page.next.url | relative_url }}">{{ page.next.title }}</a>{% endif %}</div>
+  </nav>
+  {%- endif %}
+  <p class="back-link"><a href="{{ '/blog/' | relative_url }}">All posts</a></p>
 </article>
