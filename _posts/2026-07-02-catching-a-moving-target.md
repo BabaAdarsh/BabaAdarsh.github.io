@@ -5,8 +5,6 @@ tags: [feedback control, motor cortex, mind in motion]
 published: true
 ---
 
-<!-- Scheduled for 2026-07-02. Set published: true (or remove the line) and push to make live. -->
-
 <div class="series-note">
 <b>Mind in Motion</b>, post three. We have looked at how movement is generated and how it is prepared. But a plan made before you move meets a world that refuses to hold still. This post is about what happens after you have already started, when the target moves.
 </div>

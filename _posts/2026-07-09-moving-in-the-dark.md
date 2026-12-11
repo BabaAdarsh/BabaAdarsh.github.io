@@ -5,8 +5,6 @@ tags: [proprioception, state estimation, mind in motion]
 published: true
 ---
 
-<!-- Scheduled for 2026-07-09. Set published: true (or remove the line) and push to make live. -->
-
 <div class="series-note">
 <b>Mind in Motion</b>, post four. Every fast correction we discussed last time depends on one thing: the brain knowing where the limb actually is. That knowledge does not come for free. This post is about proprioception, the quiet sense that makes movement possible.
 </div>
