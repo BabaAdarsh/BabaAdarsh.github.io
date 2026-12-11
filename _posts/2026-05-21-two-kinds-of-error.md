@@ -8,7 +8,7 @@ You throw a crumpled paper ball at the bin and it lands short. Next time you thr
 
 When you reach for a coffee cup and miss, *why* did you miss, and which part of that failure does your brain actually learn from? It turns out "error" is not one thing. The nervous system is sensitive to at least two distinct error signals, and they drive learning through separate machinery.
 
-This was the central question of a paper I co-led, published in *PLOS Biology* in 2024.
+This was the central question of a paper I co-authored, published in *PLOS Biology* in 2024.
 
 ## Two errors hiding in one miss
 
