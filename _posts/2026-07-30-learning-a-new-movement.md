@@ -17,7 +17,7 @@ This everyday magic is sensorimotor adaptation, and it is one of the most reveal
 Strip the glasses down to their essence and you get the workhorse task of the field. A person reaches to targets while looking at a cursor that stands in for their hand. Partway through, the experimenter rotates the cursor, say thirty degrees, so aiming straight sends the cursor off to the side. At first, people miss by thirty degrees. Over the next dozens of reaches, they gradually compensate, curving their movements the other way until the cursor lands on target again.
 
 <figure>
-<img src="/assets/img/blog/adaptation.png" alt="Adaptation to a visuomotor rotation, with an after-effect on washout">
+<img src="/assets/img/blog/adaptation.png" alt="Adaptation to a visuomotor rotation, with an after-effect on washout" width="1260" height="602" loading="lazy" decoding="async">
 <figcaption>A simulated learner adapting to a thirty-degree rotation. Error jumps when the perturbation appears, then falls to near zero as the brain compensates. When the rotation is switched off (washout), the hand flies off the other way: the after-effect. Generated from a standard state-space learning model.</figcaption>
 </figure>
 
@@ -30,7 +30,7 @@ Where does the correction come from? The key idea is that the brain does not lea
 Every time you move, your brain predicts what you should see and feel as a result, using an internal, or forward, model of how your commands turn into consequences. When the cursor is rotated, the actual visual outcome no longer matches the prediction. That mismatch, called a sensory prediction error, is the teaching signal. It tells the brain that its model of the world is slightly wrong, and it drives a small update so the next prediction is a little better.
 
 <figure>
-<img src="/assets/img/blog/internal_model.png" alt="A forward model predicts sensory feedback, and the prediction error updates the model">
+<img src="/assets/img/blog/internal_model.png" alt="A forward model predicts sensory feedback, and the prediction error updates the model" width="1260" height="588" loading="lazy" decoding="async">
 <figcaption>The loop behind adaptation. A copy of the motor command feeds a forward model that predicts the sensory feedback. The prediction is compared with what actually happened, and the mismatch updates the model. Learning is driven by surprise, not just by error.</figcaption>
 </figure>
 

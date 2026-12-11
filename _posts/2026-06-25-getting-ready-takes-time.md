@@ -23,7 +23,7 @@ This is not just a metaphor swap. It makes a sharp, testable prediction. If prep
 That is exactly what is found. Recording from premotor cortex while monkeys made reaches, Afshar and colleagues showed that the moment-to-moment neural state predicts reaction time on individual trials: when the population is already near its ideal launch state, the reach begins sooner; when it is further away, the movement waits (Afshar et al., 2011). The "getting ready" is visible in the neural data as a trajectory toward a target state, and crossing into that state is what lets movement begin. This idea, that movement waits until the population reaches a good launching zone, is often called the optimal subspace hypothesis (Churchland et al., 2010).
 
 <figure>
-<img src="/assets/img/blog/preparation.png" alt="Different prepared initial states produce different movements under the same dynamics">
+<img src="/assets/img/blog/preparation.png" alt="Different prepared initial states produce different movements under the same dynamics" width="1400" height="616" loading="lazy" decoding="async">
 <figcaption>The same engine, different starting points. Left: a rotational dynamical system run from several prepared initial states (dots). Right: a fixed read-out of that activity produces a different muscle-command time course for each starting state. Preparation chooses the starting point; the dynamics do the rest. Simulated from a linear rotational system.</figcaption>
 </figure>
 

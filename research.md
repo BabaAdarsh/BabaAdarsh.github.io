@@ -14,7 +14,7 @@ I use motor behaviour as a tractable model system because it permits precise exp
 
 A central challenge in cognitive neuroscience is understanding how the brain selects which prior experience should guide current behaviour. Poor performance may not reflect a failure to learn, it may reflect expression of the *wrong memory*, an inappropriate mixture of memories, or an inflexible learning rule.
 
-My work shows that behavioural flexibility depends on two separable processes: inferred context determines **which memory is expressed**, while error structure, feedback timing, and task history determine **how the behavioural policy is updated**. Recent work demonstrates that memory expression is systematically biased by learned transition statistics (Kumar et al., *iScience*, in press), that model-based and model-free mechanisms leave durable imprints on subsequent learning (*J Neurophysiol*, 2025), and that distinct error signals drive learning through separate mechanisms (*PLOS Biology*, 2024).
+My work shows that behavioural flexibility depends on two separable processes: inferred context determines **which memory is expressed**, while error structure, feedback timing, and task history determine **how the behavioural policy is updated**. Recent work demonstrates that memory expression is systematically biased by learned transition statistics (Kumar et al., *iScience*, 2026), that model-based and model-free mechanisms leave durable imprints on subsequent learning (*J Neurophysiol*, 2025), and that distinct error signals drive learning through separate mechanisms (*PLOS Biology*, 2024).
 
 ## Embodied sensing and neuromuscular control
 

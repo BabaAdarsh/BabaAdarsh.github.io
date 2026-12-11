@@ -1,0 +1,15 @@
+# Main menu, in display order. On phones it shows as two rows of four and three.
+- title: Research
+  url: /research/
+- title: Publications
+  url: /publications/
+- title: Projects
+  url: /projects/
+- title: Teaching
+  url: /teaching/
+- title: Blog
+  url: /blog/
+- title: Reading
+  url: /reading/
+- title: CV
+  url: /cv/
