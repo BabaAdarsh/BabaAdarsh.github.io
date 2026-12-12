@@ -27,4 +27,5 @@ Computational neuroscience · cognitive and behavioural neuroscience · behaviou
 ## Mentorship
 
 - Mentored Master's and PhD trainees at IIT Gandhinagar in motor learning and sensorimotor control, guiding experimental design, data collection, analysis, and manuscript development. Several mentees became co-authors on published papers and preprints.
+- At Queen's, I mentor a student team in the Neurotech Discovery Lab (DISC 598), reviewing their written reports and giving feedback on their work (2026).
 - At Queen's, contributed to training summer interns and graduate students in KINARM-based experiments, EMG and motor-unit studies, and movement-related neural data analysis.
