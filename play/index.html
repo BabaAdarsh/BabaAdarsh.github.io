@@ -1,0 +1,130 @@
+---
+layout: default
+title: Games
+permalink: /play/
+description: Four short games about how the brain moves the body. Play first, then see what your own brain did while you played.
+---
+<style>
+.games-intro { margin-bottom: 1.5rem; }
+.device-note { border-left: 3px solid var(--text); padding: 0.2rem 0 0.2rem 0.9rem; margin: 0 0 1.75rem; }
+.game h3 { margin-bottom: 0.2rem; }
+.game .fit { display: block; font-family: "Inter", -apple-system, system-ui, sans-serif; font-size: 0.85rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.3rem; }
+.game .fit:empty { display: none; }
+.game .teaser { margin: 0 0 0.4rem; }
+.game .needs { list-style: none; padding: 0; margin: 0 0 0.25rem; font-size: 0.95rem; color: var(--muted); }
+.game .needs li { margin-bottom: 0.2rem; }
+.game .needs li.here { color: var(--text); }
+.game .play-link { font-size: 0.95rem; }
+</style>
+
+<h1>Games</h1>
+<p class="muted games-intro">Four short games about how your brain moves your body. Play first. At the end, each game shows you something your own brain did while you were playing, using your own moves. Everything stays in your browser.</p>
+
+<p id="device-note" class="device-note" hidden></p>
+
+<div id="games">
+
+<div class="card game" id="game-whose-hand">
+  <span class="fit"></span>
+  <h3><a href="{{ '/play/whose-hand/' | relative_url }}">Whose hand is it?</a></h3>
+  <p class="teaser">Fly a bee from its hive to every flower, as fast as you can. About two minutes.</p>
+  <ul class="needs">
+    <li data-device="touch"><b>Phone or tablet:</b> works well. Swipe with one finger on a pad under the garden, like a trackpad.</li>
+    <li data-device="computer"><b>Laptop or desktop:</b> works well. A mouse or trackpad. The pointer hides while you play, and Esc pauses.</li>
+  </ul>
+  <a class="play-link" href="{{ '/play/whose-hand/' | relative_url }}">Play</a>
+</div>
+
+<div class="card game" id="game-frog-vs-fly">
+  <span class="fit"></span>
+  <h3><a href="{{ '/play/frog-vs-fly/' | relative_url }}">Frog vs fly</a></h3>
+  <p class="teaser">Help a hungry frog catch as many flies as it can before the sun sets. You get 40 flicks of the tongue.</p>
+  <ul class="needs">
+    <li data-device="touch"><b>Phone or tablet:</b> works well. Tap the flies.</li>
+    <li data-device="computer"><b>Laptop or desktop:</b> works well. Click the flies.</li>
+  </ul>
+  <a class="play-link" href="{{ '/play/frog-vs-fly/' | relative_url }}">Play</a>
+</div>
+
+<div class="card game" id="game-flags-in-the-fog">
+  <span class="fit"></span>
+  <h3><a href="{{ '/play/flags-in-the-fog/' | relative_url }}">Flags in the fog</a></h3>
+  <p class="teaser">Sled down a foggy mountain and steer through every flag that comes out of the fog. About two minutes.</p>
+  <ul class="needs">
+    <li data-device="touch"><b>Phone or tablet:</b> works well. One thumb drags left and right on a pad under the slope.</li>
+    <li data-device="computer"><b>Laptop or desktop:</b> works well. The left and right arrow keys, or drag with the mouse.</li>
+  </ul>
+  <a class="play-link" href="{{ '/play/flags-in-the-fog/' | relative_url }}">Play</a>
+</div>
+
+<div class="card game" id="game-falling-cat">
+  <span class="fit"></span>
+  <h3><a href="{{ '/play/falling-cat/' | relative_url }}">The falling cat</a></h3>
+  <p class="teaser">A cat is upside down and not spinning at all. Drop it and make it land on its feet. Harder than it sounds.</p>
+  <ul class="needs">
+    <li data-device="touch"><b>Phone or tablet:</b> best here. One thumb on each of two pads, both at the same time.</li>
+    <li data-device="computer"><b>Laptop or desktop:</b> playable, but better on a phone. Both hands on the keyboard: W A S D and the arrow keys. A mouse moves only one pad at a time.</li>
+  </ul>
+  <a class="play-link" href="{{ '/play/falling-cat/' | relative_url }}">Play</a>
+</div>
+
+</div>
+
+<script>
+/* Work out what the visitor is holding, from what the browser reports about the pointer, touch and screen size,
+   not from the browser's name. Then put the games that suit this device first and say which line applies. */
+(function () {
+  var m = function (q) { return !!(window.matchMedia && window.matchMedia(q).matches); };
+  var touchOnly = m('(pointer: coarse)') && m('(hover: none)');
+  var anyTouch = m('(any-pointer: coarse)') || (navigator.maxTouchPoints || 0) > 0;
+  var shortSide = Math.min(window.innerWidth || 0, window.innerHeight || 0, (screen && screen.width) || 9999, (screen && screen.height) || 9999);
+
+  var kind;
+  if (touchOnly) kind = shortSide < 600 ? 'phone' : 'tablet';
+  else if (anyTouch) kind = 'touch-computer';
+  else kind = 'computer';
+  var row = (kind === 'phone' || kind === 'tablet') ? 'touch' : 'computer';
+
+  /* How well each game suits each kind of device: best, good, or other (works, but better on the other kind). */
+  var fit = {
+    'game-whose-hand':       { touch: 'good', computer: 'good' },
+    'game-frog-vs-fly':      { touch: 'good', computer: 'good' },
+    'game-flags-in-the-fog': { touch: 'good', computer: 'good' },
+    'game-falling-cat':      { touch: 'best', computer: 'other' }
+  };
+  var label = {
+    touch:    { best: 'Best on this device', good: 'Works well here', other: 'Better on a laptop' },
+    computer: { best: 'Best on this device', good: 'Works well here', other: 'Better on a phone or tablet' }
+  };
+  var rank = { best: 0, good: 1, other: 2 };
+
+  var box = document.getElementById('games');
+  var cards = Array.prototype.slice.call(box.querySelectorAll('.game'));
+  cards.forEach(function (c, i) { c.dataset.i = i; });
+  cards.sort(function (a, b) {
+    var d = rank[fit[a.id][row]] - rank[fit[b.id][row]];
+    return d || (a.dataset.i - b.dataset.i);
+  });
+  cards.forEach(function (c) {
+    box.appendChild(c);
+    var f = fit[c.id][row];
+    /* A touch screen computer can play either way, so it gets no label that would steer it. */
+    c.querySelector('.fit').textContent = kind === 'touch-computer' ? '' : label[row][f];
+    var lines = c.querySelectorAll('.needs li');
+    for (var j = 0; j < lines.length; j++) {
+      if (kind === 'touch-computer' || lines[j].getAttribute('data-device') === row) lines[j].className = 'here';
+    }
+  });
+
+  var note = {
+    phone: 'You are on a phone, and all four games work here. The falling cat is made for two thumbs, so it comes first.',
+    tablet: 'You are on a tablet, and all four games work here. The falling cat is made for two thumbs, so it comes first.',
+    computer: 'You are on a laptop or desktop. Three of the games are just as good here as on a phone. The falling cat is better on a phone or tablet, but it works here with the keyboard.',
+    'touch-computer': 'Your computer has a touch screen as well as a mouse or keyboard, so every game works here. Use whichever feels natural.'
+  }[kind];
+  var el = document.getElementById('device-note');
+  el.textContent = note;
+  el.hidden = false;
+  document.documentElement.setAttribute('data-device', kind);
+})();
+</script>

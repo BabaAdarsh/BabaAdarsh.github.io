@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whose hand is it?</title>
+<meta name="description" content="A short arcade game: fly a bee from its hive to every flower as fast as you can. Made for the movement neuroscience pages of Adarsh Kumar.">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<script>
+/* Which input does this visitor have? touch: phone or tablet. mouse: laptop or desktop. both: touch screen computer.
+   Elements with data-touch, data-mouse and data-both get the matching text. */
+(function(){
+  var m=function(q){return !!(window.matchMedia&&window.matchMedia(q).matches)};
+  var touchOnly=m('(pointer: coarse)')&&m('(hover: none)');
+  var anyTouch=m('(any-pointer: coarse)')||(navigator.maxTouchPoints||0)>0;
+  var input=touchOnly?'touch':(anyTouch?'both':'mouse');
+  window.INPUT=input;
+  document.documentElement.setAttribute('data-input',input);
+  document.addEventListener('DOMContentLoaded',function(){
+    var els=document.querySelectorAll('[data-'+input+']');
+    for(var i=0;i<els.length;i++)els[i].textContent=els[i].getAttribute('data-'+input);
+  });
+})();
+</script>
+<style>
+.back{display:inline-block;font:14px/1.4 Inter,system-ui,-apple-system,sans-serif;color:inherit;margin:0 0 10px}
+[data-input=touch] .if-mouse,[data-input=mouse] .if-touch{display:none}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#ececec);--mute:light-dark(#555555,#a9a9a9);--line:light-dark(#dddddd,#333333)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+body.hide{cursor:none}
+main{max-width:760px;margin:0 auto;padding:22px max(16px,4vw) 64px}
+h1,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,6vw,46px)}
+h3{font-size:20px;margin:0 0 6px}
+p{margin:0 0 10px}
+a{color:inherit}
+.hook{color:var(--mute);margin:6px 0 14px}
+#wrap{position:relative;margin:0 auto;border-radius:14px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#4f8a3a}
+#arena{display:block;width:100%;height:100%}
+#felt{position:absolute;right:10px;top:10px;font-size:17px;padding:12px 20px;background:#111;color:#fff;border:2px solid #fff;border-radius:999px}
+#felt[hidden]{display:none}
+#panel{margin:12px auto 0;min-height:150px}
+#panel.pad{position:relative;border-radius:14px;background:#22262b;color:#c9ced4;display:flex;align-items:center;justify-content:center;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.5px);background-size:22px 22px}
+#panel.pad p{margin:0;font-size:15px;pointer-events:none}
+.big{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(23px,4.4vw,32px);line-height:1.15;margin-bottom:10px}
+.small{font-size:14px;color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;font-weight:600;min-height:46px;padding:10px 20px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;touch-action:manipulation}
+button.alt{background:transparent;color:var(--ink)}
+button:focus-visible{outline:3px solid #5b8def;outline-offset:2px}
+#strip{display:block;width:100%;margin:10px 0 4px;color:var(--ink);overflow:visible}
+#more{margin-top:28px;border-top:1px solid var(--line);padding-top:18px}
+#more[hidden]{display:none}
+.refs{font-size:14px;color:var(--mute);padding-left:20px;margin:8px 0 0}
+.refs li{margin-bottom:6px}
+.sci{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="/play/">All games</a>
+<h1>Whose hand is it?</h1>
+<p class="hook">Fly the bee to every flower, as fast as you can.</p>
+
+<div id="wrap">
+  <canvas id="arena" aria-label="A garden seen from above, with a beehive in the middle and flowers popping up around it"></canvas>
+  <button id="felt" hidden>Felt it!</button>
+</div>
+<div id="panel"></div>
+
+<section id="more" hidden>
+  <h3>Read more</h3>
+  <p>The longer story of how your brain decides that a movement is yours is in the blog post <a href="/blog/2026/who-is-moving-your-hand/">Who is moving your hand?</a></p>
+  <ol class="refs">
+    <li>Kagerer, F. A., Contreras-Vidal, J. L., and Stelmach, G. E. (1997). Adaptation to gradual as compared with sudden visuo-motor distortions. Experimental Brain Research, 115(3), 557-561. <a href="https://doi.org/10.1007/pl00005727">doi.org/10.1007/pl00005727</a></li>
+    <li>Mazzoni, P., and Krakauer, J. W. (2006). An implicit plan overrides an explicit strategy during visuomotor adaptation. Journal of Neuroscience, 26(14), 3642-3645. <a href="https://doi.org/10.1523/JNEUROSCI.5317-05.2006">doi.org/10.1523/JNEUROSCI.5317-05.2006</a></li>
+    <li>Morehead, J. R., Taylor, J. A., Parvin, D. E., and Ivry, R. B. (2017). Characteristics of implicit sensorimotor adaptation revealed by task-irrelevant clamped feedback. Journal of Cognitive Neuroscience, 29(6), 1061-1074. <a href="https://doi.org/10.1162/jocn_a_01108">doi.org/10.1162/jocn_a_01108</a></li>
+    <li>Synofzik, M., Lindner, A., and Thier, P. (2008). The cerebellum updates predictions about the visual consequences of one's behavior. Current Biology, 18(11), 814-818. <a href="https://doi.org/10.1016/j.cub.2008.04.071">doi.org/10.1016/j.cub.2008.04.071</a></li>
+  </ol>
+  <p class="small">Article details from PubMed.</p>
+</section>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const cv = $('#arena'), ctx = cv.getContext('2d'), wrap = $('#wrap'), panel = $('#panel'), feltBtn = $('#felt'), more = $('#more');
+const coarse = matchMedia('(pointer: coarse)').matches;
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+const wrapDeg = a => ((a + 540) % 360) - 180;
+let A = 400, U = 1, C = {x: 200, y: 200}, RT = 144, now = 0, last = 0;
+
+/* ---------- math helpers: angles are maths style (counterclockwise positive, up is 90) ---------- */
+function rotV(x, y, deg) {
+  const a = deg * D2R, c = Math.cos(a), s = Math.sin(a), mx = x, my = -y;
+  return [mx * c - my * s, -(mx * s + my * c)];
+}
+const angOf = (x, y) => Math.atan2(-y, x) * R2D;
+
+/* ---------- background ---------- */
+const bg = document.createElement('canvas'), bgx = bg.getContext('2d');
+function drawBg() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  bg.width = A * d; bg.height = A * d;
+  const g = bgx; g.setTransform(d, 0, 0, d, 0, 0);
+  const base = g.createRadialGradient(A * .35, A * .3, A * .1, A * .5, A * .5, A * .8);
+  base.addColorStop(0, '#7dbb52'); base.addColorStop(1, '#3f7a30');
+  g.fillStyle = base; g.fillRect(0, 0, A, A);
+  let seed = 5; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 26; i++) {
+    g.fillStyle = `rgba(255,250,200,${.04 + r() * .05})`;
+    g.beginPath(); g.ellipse(r() * A, r() * A, (20 + r() * 50) * U, (12 + r() * 30) * U, r() * 3, 0, 7); g.fill();
+  }
+  g.lineCap = 'round';
+  for (let i = 0; i < 900; i++) {
+    const x = r() * A, y = r() * A, l = (3 + r() * 6) * U, a = -1.2 - r() * .7;
+    g.strokeStyle = r() < .5 ? 'rgba(30,70,20,.35)' : 'rgba(170,220,110,.35)'; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+  }
+  g.strokeStyle = 'rgba(230,240,190,.22)'; g.lineWidth = 26 * U;
+  g.beginPath(); g.arc(C.x, C.y, RT, 0, 7); g.stroke();
+  for (let i = 0; i < 40; i++) {
+    const x = r() * A, y = r() * A;
+    if (Math.abs(Math.hypot(x - C.x, y - C.y) - RT) < 30 * U) continue;
+    g.fillStyle = 'rgba(255,255,255,.85)';
+    for (let k = 0; k < 5; k++) { const a = k * 1.256; g.beginPath(); g.arc(x + Math.cos(a) * 2.2 * U, y + Math.sin(a) * 2.2 * U, 1.6 * U, 0, 7); g.fill(); }
+    g.fillStyle = '#f5c542'; g.beginPath(); g.arc(x, y, 1.3 * U, 0, 7); g.fill();
+  }
+  const v = g.createRadialGradient(C.x, C.y, A * .42, C.x, C.y, A * .75);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(10,30,5,.35)');
+  g.fillStyle = v; g.fillRect(0, 0, A, A);
+}
+function drawHive(t) {
+  const x = C.x, y = C.y, s = U;
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x + 5 * s, y + 6 * s, 30 * s, 28 * s, 0, 0, 7); ctx.fill();
+  const rings = [29, 23, 17, 11, 6];
+  rings.forEach((rr, i) => {
+    ctx.fillStyle = i % 2 ? '#d9a441' : '#c48a2c';
+    ctx.beginPath(); ctx.arc(x - i * .6 * s, y - i * .8 * s, rr * s, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(90,55,15,.45)'; ctx.lineWidth = 1.4; ctx.stroke();
+  });
+  ctx.fillStyle = 'rgba(255,240,190,.35)'; ctx.beginPath(); ctx.ellipse(x - 9 * s, y - 10 * s, 7 * s, 4 * s, -.6, 0, 7); ctx.fill();
+  ctx.fillStyle = '#3a2410'; ctx.beginPath(); ctx.ellipse(x, y + 22 * s, 6 * s, 3.5 * s, 0, 0, 7); ctx.fill();
+}
+
+/* ---------- flowers, bee, effects ---------- */
+const PAL = ['#ff6f91', '#ffd166', '#ffffff', '#c77dff', '#ff9f1c', '#7bdff2'];
+const parts = [], pops = [];
+let shake = 0;
+function drawFlower(x, y, sc, col, wilt) {
+  if (sc <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc * U, sc * U);
+  ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(3, 4, 21, 19, 0, 0, 7); ctx.fill();
+  const pc = wilt ? `rgba(120,100,70,${1 - wilt * .4})` : col;
+  for (let k = 0; k < 8; k++) {
+    ctx.save(); ctx.rotate(k * Math.PI / 4 + (wilt || 0) * .3);
+    ctx.fillStyle = pc; ctx.beginPath(); ctx.ellipse(0, -11 * (1 - (wilt || 0) * .3), 6, 11, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+  }
+  ctx.fillStyle = wilt ? '#6b5a3a' : '#e0a106'; ctx.beginPath(); ctx.arc(0, 0, 7, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(120,60,0,.5)';
+  for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.arc(Math.cos(k) * 3.5, Math.sin(k * 1.7) * 3.5, 1, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+const bee = {x: 0, y: 0, vx: 0, vy: 0, head: -Math.PI / 2};
+function drawBee(x, y, vx, vy, t) {
+  const sp = Math.hypot(vx, vy);
+  if (sp > .3) bee.head = Math.atan2(vy, vx);
+  const st = 1 + Math.min(.45, sp * .05 / U), s = U;
+  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x + 7 * s, y + 9 * s, 11 * s * st, 8 * s / st, bee.head, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(bee.head);
+  ctx.scale(s * st, s / st);
+  ctx.fillStyle = '#ffcc33'; ctx.strokeStyle = '#2a1d08'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.ellipse(0, 0, 13, 9, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.clip(); ctx.fillStyle = '#2a1d08';
+  ctx.fillRect(-7, -10, 3.6, 20); ctx.fillRect(0, -10, 3.6, 20); ctx.fillRect(-14, -10, 3, 20);
+  ctx.restore(); ctx.stroke();
+  ctx.fillStyle = '#2a1d08'; ctx.beginPath(); ctx.arc(12, 0, 5.5, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(14, -2.2, 1.6, 0, 7); ctx.arc(14, 2.2, 1.6, 0, 7); ctx.fill();
+  const f = .55 + .45 * Math.abs(Math.sin(t * .05));
+  ctx.fillStyle = 'rgba(235,248,255,.75)'; ctx.strokeStyle = 'rgba(120,150,170,.6)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.ellipse(-1, -9 * f, 8, 5.5 * f, -.35, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(-1, 9 * f, 8, 5.5 * f, .35, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function burst(x, y, col) {
+  for (let i = 0; i < 16; i++) {
+    const a = Math.random() * 6.28, v = (1.2 + Math.random() * 3) * U;
+    parts.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col: i % 3 ? col : '#ffe066', r: (2 + Math.random() * 2.5) * U});
+  }
+  shake = 5 * U;
+}
+function pop(x, y, txt) { pops.push({x, y, txt, life: 1}); }
+function stepFx(k) {
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx * k; p.y += p.vy * k; p.vx *= .95; p.vy *= .95; p.life -= .03 * k; if (p.life <= 0) parts.splice(i, 1); }
+  for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; p.y -= .7 * k * U; p.life -= .022 * k; if (p.life <= 0) pops.splice(i, 1); }
+  shake *= Math.pow(.85, k);
+}
+function drawFx() {
+  for (const p of parts) { ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'center'; ctx.font = `700 ${Math.round(16 * Math.max(.9, U))}px Inter, system-ui, sans-serif`;
+  for (const p of pops) {
+    ctx.globalAlpha = Math.max(0, p.life); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(40,30,0,.6)';
+    ctx.strokeText(p.txt, p.x, p.y); ctx.fillStyle = '#fff6c2'; ctx.fillText(p.txt, p.x, p.y);
+  }
+  ctx.globalAlpha = 1;
+}
+function label(txt, x, y, col, align) {
+  ctx.font = `600 ${Math.max(13, Math.round(14 * U))}px Inter, system-ui, sans-serif`;
+  ctx.textAlign = align || 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.6)';
+  ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y);
+}
+
+/* ---------- layout ---------- */
+let mode = coarse ? 'touch' : 'mouse';
+function resize() {
+  const w = wrap.parentElement.clientWidth;
+  const ih = innerHeight;
+  A = Math.round(Math.max(260, Math.min(w, mode === 'touch' ? ih * .5 : ih * .66, 600)));
+  wrap.style.width = wrap.style.height = A + 'px';
+  panel.style.width = A + 'px';
+  if (panel.classList.contains('pad')) panel.style.height = Math.round(Math.max(170, Math.min(ih * .3, 300))) + 'px';
+  else panel.style.height = '';
+  const d = Math.min(devicePixelRatio || 1, 2);
+  cv.width = A * d; cv.height = A * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+  U = A / 420; C = {x: A / 2, y: A / 2}; RT = A * .36;
+  drawBg();
+}
+
+/* ---------- game state ---------- */
+const MAIN_N = 51, AFTER_N = 6, TOL = 13;
+const GAIN = () => (mode === 'touch' ? 1.9 : 1.25) * U;
+let phase = 'intro', paused = false, lockWanted = false;
+let block = null, rs = 'idle', reach = null, tState = 0, retFrom = null;
+let targets = [], score = 0, streak = 0, sign = 1, chalSign = 1, chalOnset = 5, answerFeel = '';
+let recMain = [], recAfter = [], recChal = [], revStart = 0, chalResult = null;
+
+function nextTarget() {
+  if (!targets.length) targets = [0, 45, 90, 135, 180, 225, 270, 315].map(a => a + (Math.random() * 10 - 5)).sort(() => Math.random() - .5);
+  return targets.pop();
+}
+function rotFor(name, i) {
+  if (name === 'main') return sign * (i < 8 ? 0 : Math.min(35, i - 7));
+  if (name === 'chal') return chalSign * (i < chalOnset ? 0 : Math.min(45, (i - chalOnset + 1) * 1.5));
+  return 0;
+}
+function startBlock(name) {
+  block = {name, i: 0, n: name === 'main' ? MAIN_N : name === 'after' ? AFTER_N : 999, recs: name === 'main' ? recMain = [] : name === 'after' ? recAfter = [] : recChal = []};
+  phase = name; rs = 'home'; tState = now + 600; bee.x = C.x; bee.y = C.y; streak = 0;
+  usePad(mode === 'touch');
+  if (mode === 'mouse') {
+    panel.innerHTML = '<p class="small">Move the mouse to fly. The pointer hides while you play. Press Esc to pause.</p>';
+    document.body.classList.add('hide');
+  }
+  feltBtn.hidden = !(name === 'chal' && mode === 'touch');
+}
+function usePad(on) {
+  panel.classList.toggle('pad', on);
+  if (on) panel.innerHTML = '<p>Swipe here to fly the bee</p>';
+  resize();
+}
+function spawnReach() {
+  const t = nextTarget();
+  reach = {i: block.i, target: t, rot: rotFor(block.name, block.i), h: [0, 0], hand: [], seen: [], handAng: null, cross: null, hit: false,
+    col: PAL[Math.floor(Math.random() * PAL.length)], tSpawn: now, tFly: 0, tEnd: 0, gold: Math.random() < .1};
+  rs = 'armed';
+}
+function input(dx, dy) {
+  if (paused || !reach || (rs !== 'armed' && rs !== 'fly')) return;
+  if (phase !== 'main' && phase !== 'after' && phase !== 'chal') return;
+  reach.h[0] += dx; reach.h[1] += dy;
+}
+function finishReach(hit) {
+  reach.hit = hit; reach.tEnd = now; rs = 'done'; tState = now + 380;
+  const fx = C.x + Math.cos(reach.target * D2R) * RT, fy = C.y - Math.sin(reach.target * D2R) * RT;
+  if (hit) {
+    const dt = reach.tEnd - reach.tSpawn;
+    let pts = 1 + (dt < 700 ? 1 : 0) + (dt < 520 ? 1 : 0) + (reach.gold ? 3 : 0);
+    streak++; score += pts;
+    burst(fx, fy, reach.gold ? '#ffd700' : reach.col);
+    pop(fx, fy - 24 * U, dt < 520 ? 'Fast! +' + pts : '+' + pts);
+    if (streak > 2 && streak % 3 === 0) pop(C.x, C.y - 44 * U, streak + ' in a row');
+  } else streak = 0;
+  if (reach.handAng !== null) reach.comp = -wrapDeg(reach.handAng - reach.target) * (block.name === 'chal' ? chalSign : sign);
+  block.recs.push(reach);
+}
+function update(k) {
+  if (paused || !block || (phase !== 'main' && phase !== 'after' && phase !== 'chal')) return;
+  if (rs === 'home') {
+    bee.x = C.x; bee.y = C.y;
+    if (now >= tState) {
+      if (block.i >= block.n) { endBlock(); return; }
+      spawnReach();
+    }
+  } else if (rs === 'armed' || rs === 'fly') {
+    const g = GAIN(), hx = reach.h[0] * g, hy = reach.h[1] * g;
+    const [sx, sy] = rotV(hx, hy, reach.rot);
+    if (rs === 'armed' && Math.hypot(hx, hy) > 5 * U) { rs = 'fly'; reach.tFly = now; }
+    if (rs === 'fly') {
+      const prev = reach.seen.length ? reach.seen[reach.seen.length - 1] : [0, 0];
+      reach.hand.push([hx, hy]); reach.seen.push([sx, sy]);
+      if (reach.handAng === null && Math.hypot(hx, hy) >= .4 * RT) reach.handAng = angOf(hx, hy);
+      const d1 = Math.hypot(sx, sy);
+      if (d1 >= RT) {
+        const d0 = Math.hypot(prev[0], prev[1]), f = Math.max(0, Math.min(1, (RT - d0) / Math.max(1e-6, d1 - d0)));
+        const cx = prev[0] + (sx - prev[0]) * f, cy = prev[1] + (sy - prev[1]) * f;
+        reach.seen[reach.seen.length - 1] = [cx, cy];
+        const [hx2, hy2] = rotV(cx, cy, -reach.rot); reach.hand[reach.hand.length - 1] = [hx2, hy2];
+        if (reach.handAng === null) reach.handAng = angOf(hx2, hy2);
+        reach.cross = angOf(cx, cy);
+        bee.x = C.x + cx; bee.y = C.y + cy;
+        finishReach(Math.abs(wrapDeg(reach.cross - reach.target)) < TOL);
+        return;
+      }
+      if (now - reach.tFly > 1500) { finishReach(false); }
+    }
+    bee.x = C.x + sx; bee.y = C.y + sy;
+  } else if (rs === 'done') {
+    if (now >= tState) { rs = 'ret'; retFrom = {x: bee.x, y: bee.y, t: now}; }
+  } else if (rs === 'ret') {
+    const f = Math.min(1, (now - retFrom.t) / 320), e = 1 - (1 - f) ** 3;
+    bee.x = retFrom.x + (C.x - retFrom.x) * e; bee.y = retFrom.y + (C.y - retFrom.y) * e;
+    if (f >= 1) {
+      block.i++; rs = 'home'; tState = now + 260 + Math.random() * 260; reach = null;
+      if (block.name === 'chal' && Math.abs(rotFor('chal', block.i - 1)) >= 45) { chalEnd(false); }
+    }
+  }
+}
+
+/* ---------- phase changes ---------- */
+function stopPlay() {
+  document.body.classList.remove('hide'); feltBtn.hidden = true; usePad(false);
+  if (document.pointerLockElement) { lockWanted = false; document.exitPointerLock(); }
+}
+function endBlock() {
+  const name = block.name; block = null; rs = 'idle';
+  stopPlay();
+  if (name === 'main') { phase = 'ask'; showAsk(); }
+  else if (name === 'after') { phase = 'rev2'; revStart = now; showRev2(); }
+}
+function showAsk() {
+  panel.innerHTML = `<p class="big">Nice flying. ${score} pollen.</p><p>One quick question before your results. Did anything feel off while you were flying?</p>
+  <div class="row"><button data-act="feel" data-v="no">No, it felt normal</button><button class="alt" data-act="feel" data-v="little">A little</button><button class="alt" data-act="feel" data-v="yes">Yes, clearly</button></div>`;
+}
+const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
+let M = 0;
+function showRev1() {
+  phase = 'rev1'; revStart = now;
+  const hold = recMain.filter(r => r.i >= 43 && r.comp !== undefined);
+  M = Math.round(mean(hold.map(r => r.comp)));
+  const dir = sign > 0 ? 'clockwise' : 'counterclockwise';
+  const lines = {
+    no: 'And you said nothing felt off. To your eyes the bee flew straight. Your brain bent your hand without telling you.',
+    little: 'You sensed something, but by then your brain had already done the work, one small correction per flower.',
+    yes: 'You noticed something, which puts you ahead of many players. Look at the dots: your hand followed the hidden twist one degree at a time.'
+  };
+  let head;
+  if (M >= 10) head = `Your hand was aiming ${M}° ${dir} of every flower.`;
+  else head = `The bee was twisted by 35°, but your hand only made up ${M}° of it.`;
+  panel.innerHTML = `<p class="big">${head}</p><p>${M >= 10 ? lines[answerFeel] : 'Many of your flights missed, so your brain had less to learn from. Try again and the twist usually sinks in.'} I twisted the link between your hand and the bee by one degree per flower, up to 35°.</p>
+  <svg id="strip" role="img" aria-label="Where your hand aimed on each flower, next to the hidden twist"></svg>
+  <div class="row"><button data-act="after">Now take the twist away</button></div>`;
+  drawStrip();
+}
+function drawStrip() {
+  const svg = $('#strip'); if (!svg) return;
+  const w = svg.clientWidth || 360, h = 150, L = 34, R = 10, T = 14, B = 28;
+  const ys = recMain.map(r => r.comp).filter(v => v !== undefined);
+  const top = Math.max(40, Math.ceil(Math.max(...ys, 0) / 10) * 10), bot = Math.min(-10, Math.floor(Math.min(...ys, 0) / 10) * 10);
+  const X = i => L + (w - L - R) * i / (MAIN_N - 1), Y = v => T + (h - T - B) * (top - v) / (top - bot);
+  let s = '';
+  for (let v = bot; v <= top; v += 10) s += `<line x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity="${v ? .1 : .35}"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="currentColor">${v}°</text>`;
+  let d = ''; for (let i = 0; i < MAIN_N; i++) d += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(Math.abs(rotFor('main', i))).toFixed(1);
+  s += `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/>`;
+  recMain.forEach(r => { if (r.comp !== undefined) s += `<circle cx="${X(r.i).toFixed(1)}" cy="${Y(r.comp).toFixed(1)}" r="4" fill="#d98b00"/>`; });
+  s += `<text x="${X(30)}" y="${Y(23) - 10}" font-size="13" fill="currentColor" text-anchor="end">hidden twist</text>`;
+  s += `<text x="${X(44)}" y="${Math.min(h - B - 6, Y(Math.max(0, M)) + 22)}" font-size="13" fill="#d98b00" text-anchor="middle">your hand</text>`;
+  s += `<text x="${(L + w - R) / 2}" y="${h - 6}" font-size="12" fill="currentColor" text-anchor="middle">flower number, start to finish</text>`;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('height', h); svg.innerHTML = s;
+}
+function showRev2() {
+  const c = recAfter.map(r => r.comp);
+  const ae = Math.round(c[0] ?? 0);
+  let wash = c.findIndex(v => v !== undefined && v < 5);
+  let head, body;
+  if (ae >= 6) {
+    head = `With the twist gone, your first flight swerved ${ae}° the other way.`;
+    body = `You aimed straight at the flower and your hand still bent, because your brain's hidden correction was still switched on. ${wash > 0 ? `It took ${wash + 1} flowers to wear off.` : wash === 0 ? '' : 'It was still there after six flowers.'}`;
+  } else {
+    head = `With the twist gone, your first flight was only ${Math.max(0, ae)}° off.`;
+    body = 'Your correction faded fast, or you re-aimed on purpose. Knowing about a trick lets your thinking brain step in, which is exactly why scientists hide it.';
+  }
+  panel.innerHTML = `<p class="big">${head}</p><p>${body}</p>
+  <div class="sci"><h3>What scientists found</h3>
+  <p>Your cerebellum keeps predicting where each movement should land, and quietly recalibrates when the result is a little off. That recalibration runs even against your wishes: people told to ignore a cursor that always flew off to one side still drifted (Morehead and colleagues, 2017), and people handed a perfect aiming strategy drifted into errors anyway (Mazzoni and Krakauer, 2006). Distortions that creep in step by step are adapted to more completely, with bigger aftereffects, than sudden ones (Kagerer and colleagues, 1997).</p>
+  <p>That is also why the bee kept feeling like yours. People attribute even a rotated cursor to their own movement, because the cerebellum updates its prediction of what that movement should look like (Synofzik, Lindner and Thier, 2008).</p></div>
+  <div class="row"><button data-act="chalIntro">Can you beat your brain?</button><button class="alt" data-act="restart">Play from the start</button></div>`;
+  more.hidden = false;
+}
+function showChalIntro() {
+  phase = 'chalIntro'; chalResult = null;
+  panel.innerHTML = `<p class="big">Now you know the trick.</p><p>The twist will creep back in at a random moment. ${mode === 'touch' ? 'Tap Felt it!' : 'Click or press the space bar'} the instant you notice it.</p><div class="row"><button data-act="chal">I'm ready</button></div>`;
+}
+function felt() {
+  if (phase !== 'chal' || paused) return;
+  const cur = Math.abs(reach ? reach.rot : rotFor('chal', Math.max(0, block.i - 1)));
+  chalEnd(true, cur);
+}
+function chalEnd(noticed, cur) {
+  const recs = recChal.filter(r => r.comp !== undefined && Math.abs(r.rot) > 0);
+  const lastC = recs.slice(-2).map(r => r.comp);
+  chalResult = {noticed, cur: Math.round(cur || 0), comp: Math.round(mean(lastC)), had: lastC.length};
+  block = null; rs = 'idle'; phase = 'result'; stopPlay(); revStart = now;
+  let head, body;
+  if (!noticed) { head = 'The twist reached 45° and you never felt it.'; body = 'Even knowing it was coming. Your hand quietly kept up the whole time.'; }
+  else if (chalResult.cur === 0) { head = 'You called it before anything had changed.'; body = 'Once you expect a trick, every wobble feels like one. Your brain is a suspicious detective now.'; }
+  else {
+    head = `You felt it at ${chalResult.cur}°.`;
+    body = chalResult.had && chalResult.comp > 2 ? `By then your hand had already bent ${chalResult.comp}° to make up for it, before you noticed a thing.` : 'You caught it early, before your hand had shifted much. Sharp eyes.';
+  }
+  panel.innerHTML = `<p class="big">${head}</p><p>${body}</p><div class="row"><button data-act="chalIntro">Try again</button><button class="alt" data-act="restart">Play from the start</button></div>`;
+}
+function restart() {
+  score = 0; answerFeel = ''; more.hidden = true; recMain = []; recAfter = []; recChal = [];
+  sign = Math.random() < .5 ? -1 : 1; begin('main');
+}
+function begin(name) {
+  if (name === 'chal') { chalSign = Math.random() < .5 ? -1 : 1; chalOnset = 3 + Math.floor(Math.random() * 6); }
+  if (mode === 'mouse' && wrap.requestPointerLock) {
+    lockWanted = true;
+    try { const p = wrap.requestPointerLock(); if (p && p.catch) p.catch(() => { lockWanted = false; }); } catch (_) { lockWanted = false; }
+  }
+  startBlock(name);
+  wrap.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+}
+function showIntro() {
+  phase = 'intro';
+  const how = {
+    touch: 'Swipe on the pad that appears under the garden, like a laptop trackpad. Short quick swipes work best.',
+    mouse: 'Move your mouse or trackpad to fly. Short quick movements work best.',
+    both: 'Move your mouse or trackpad to fly, or press Start with a finger and swipe on the pad that appears under the garden. Short quick movements work best.'
+  }[window.INPUT] || (coarse ? 'Swipe on the pad that appears under the garden, like a laptop trackpad. Short quick swipes work best.' : 'Move your mouse to fly. Short quick movements work best.');
+  panel.innerHTML = `<p>${how}</p>
+  <div class="row"><button data-act="start">Start</button></div><p class="small" style="margin-top:10px">About two minutes. Nothing leaves your browser.</p>`;
+}
+
+/* ---------- input ---------- */
+let padId = null, padLast = null;
+panel.addEventListener('pointerdown', e => {
+  if (!panel.classList.contains('pad')) return;
+  padId = e.pointerId; padLast = [e.clientX, e.clientY];
+  try { panel.setPointerCapture(e.pointerId); } catch (_) {}
+  e.preventDefault();
+});
+panel.addEventListener('pointermove', e => {
+  if (!panel.classList.contains('pad') || e.pointerId !== padId || !padLast) return;
+  input(e.clientX - padLast[0], e.clientY - padLast[1]); padLast = [e.clientX, e.clientY];
+});
+const padUp = e => { if (e.pointerId === padId) { padId = null; padLast = null; } };
+panel.addEventListener('pointerup', padUp); panel.addEventListener('pointercancel', padUp);
+document.addEventListener('pointermove', e => {
+  if (mode !== 'mouse' || e.pointerType !== 'mouse') return;
+  input(e.movementX || 0, e.movementY || 0);
+});
+document.addEventListener('pointerlockchange', () => {
+  if (!document.pointerLockElement && lockWanted && (phase === 'main' || phase === 'after' || phase === 'chal')) {
+    paused = true; document.body.classList.remove('hide');
+    panel.innerHTML = '<p class="big">Paused</p><div class="row"><button data-act="resume">Keep flying</button></div>';
+  }
+});
+document.addEventListener('mousedown', e => { if (phase === 'chal' && mode === 'mouse' && !e.target.closest('button')) felt(); });
+addEventListener('keydown', e => { if (e.code === 'Space' && phase === 'chal') { e.preventDefault(); felt(); } });
+feltBtn.addEventListener('pointerdown', e => { e.preventDefault(); felt(); });
+panel.addEventListener('pointerdown', e => {
+  const b = e.target.closest('button'); if (b && b.dataset.act === 'start') mode = e.pointerType === 'mouse' ? 'mouse' : 'touch';
+}, true);
+panel.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'start') restart();
+  else if (act === 'feel') { answerFeel = b.dataset.v; showRev1(); }
+  else if (act === 'after') begin('after');
+  else if (act === 'chalIntro') showChalIntro();
+  else if (act === 'chal') begin('chal');
+  else if (act === 'restart') restart();
+  else if (act === 'resume') {
+    paused = false;
+    try { const p = wrap.requestPointerLock(); if (p && p.catch) p.catch(() => { lockWanted = false; }); } catch (_) {}
+    document.body.classList.add('hide');
+    panel.innerHTML = '<p class="small">Move the mouse to fly. Press Esc to pause.</p>';
+  }
+});
+
+/* ---------- drawing ---------- */
+function flowerXY(t) { return [C.x + Math.cos(t * D2R) * RT, C.y - Math.sin(t * D2R) * RT]; }
+function path(pts, col, w, upto) {
+  const n = Math.max(1, Math.floor(pts.length * (upto ?? 1)));
+  ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(C.x, C.y);
+  for (let i = 0; i < n; i++) ctx.lineTo(C.x + pts[i][0], C.y + pts[i][1]);
+  ctx.stroke();
+  return pts[n - 1];
+}
+function arcBetween(a1, a2, rr, col, txt) {
+  ctx.strokeStyle = col; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(C.x, C.y, rr, -a1 * D2R, -a2 * D2R, wrapDeg(a2 - a1) > 0); ctx.stroke();
+  const mid = (a1 + wrapDeg(a2 - a1) / 2) * D2R;
+  label(txt, C.x + Math.cos(mid) * (rr + 22 * U), C.y - Math.sin(mid) * (rr + 22 * U) + 5, col);
+}
+function drawReveal1(t) {
+  ctx.fillStyle = 'rgba(10,20,10,.45)'; ctx.fillRect(0, 0, A, A);
+  drawHive(t);
+  const hold = recMain.filter(r => r.i >= 43 && r.seen.length > 1);
+  const f1 = Math.min(1, t / 1600), f2 = Math.max(0, Math.min(1, (t - 1700) / 2600));
+  hold.forEach(r => { const [x, y] = flowerXY(r.target); drawFlower(x, y, .7, r.col, 0); });
+  hold.forEach(r => path(r.seen, 'rgba(255,214,60,.95)', 4 * U, f1));
+  if (f2 > 0) hold.forEach(r => path(r.hand, 'rgba(255,255,255,.95)', 3 * U, f2));
+  if (f1 >= 1) label('what you saw', A / 2, 26 * U + 8, '#ffd63c');
+  if (f2 > 0) label('what your hand did', A / 2, 46 * U + 12, '#ffffff');
+  const lastR = hold.filter(r => r.handAng !== null).slice(-1)[0];
+  if (lastR && f2 >= 1) {
+    const g = Math.min(1, (t - 4300) / 700);
+    const a2 = lastR.target + wrapDeg(lastR.handAng - lastR.target) * g;
+    arcBetween(lastR.target, a2, RT * .55, '#ff8f6b', Math.round(Math.abs(wrapDeg(a2 - lastR.target))) + '°');
+  }
+}
+function drawReveal2(t) {
+  ctx.fillStyle = 'rgba(10,20,10,.45)'; ctx.fillRect(0, 0, A, A);
+  drawHive(t);
+  const f = Math.min(1, t / 1800);
+  recAfter.forEach((r, i) => { const [x, y] = flowerXY(r.target); drawFlower(x, y, .7, r.col, 0); });
+  recAfter.forEach((r, i) => { if (r.seen.length > 1) path(r.seen, i ? 'rgba(255,255,255,.55)' : '#ffffff', (i ? 2.5 : 4) * U, f); });
+  const r0 = recAfter[0];
+  if (r0 && r0.handAng !== null && f >= 1) arcBetween(r0.target, r0.handAng, RT * .55, '#ff8f6b', Math.round(Math.abs(wrapDeg(r0.handAng - r0.target))) + '°');
+  label('your flights with no twist', A / 2, 26 * U + 8, '#ffffff');
+}
+function drawHud() {
+  if (phase !== 'main' && phase !== 'after' && phase !== 'chal') return;
+  const x = 16 * U, y = 14 * U, w = 26 * U, h = 34 * U;
+  const prog = phase === 'main' ? (block ? block.i / MAIN_N : 1) : phase === 'after' ? (block ? block.i / AFTER_N : 1) : 0;
+  if (phase !== 'chal') {
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.strokeStyle = 'rgba(60,40,10,.8)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, 6 * U) : ctx.rect(x, y, w, h); ctx.fill();
+    ctx.save(); ctx.clip(); ctx.fillStyle = '#f0a500'; ctx.fillRect(x, y + h * (1 - prog), w, h * prog); ctx.restore(); ctx.stroke();
+  }
+  label(score + ' pollen', A - 14 * U, 30 * U, '#fff6c2', 'right');
+  if (phase === 'after') label('The twist is gone. Fly straight at each flower.', A / 2, A - 16 * U, '#ffffff');
+  if (phase === 'chal' && mode === 'touch') label('Tap Felt it! the moment you notice', A / 2, A - 16 * U, '#ffffff');
+}
+function loop(ts) {
+  now = ts; const k = Math.min(3, (ts - (last || ts)) / 16.67); last = ts;
+  const px = bee.x, py = bee.y;
+  update(k);
+  bee.vx = (bee.x - px) / Math.max(.3, k); bee.vy = (bee.y - py) / Math.max(.3, k);
+  stepFx(k);
+  ctx.save();
+  if (shake > .3) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+  ctx.drawImage(bg, 0, 0, A, A);
+  if (phase === 'rev1') drawReveal1(now - revStart);
+  else if (phase === 'rev2') drawReveal2(now - revStart);
+  else {
+    drawHive(now);
+    if (reach && (rs === 'armed' || rs === 'fly' || rs === 'done' || rs === 'ret')) {
+      const [fx, fy] = flowerXY(reach.target);
+      const age = now - reach.tSpawn, sc = Math.min(1.15, age / 140) - Math.max(0, Math.min(.15, (age - 140) / 300));
+      if (rs === 'done' || rs === 'ret') {
+        if (!reach.hit) drawFlower(fx, fy, Math.max(0, 1 - (now - reach.tEnd) / 500), reach.col, Math.min(1, (now - reach.tEnd) / 300));
+      } else {
+        if (reach.gold) { ctx.fillStyle = 'rgba(255,215,0,.35)'; ctx.beginPath(); ctx.arc(fx, fy, 30 * U * (1 + .1 * Math.sin(now * .01)), 0, 7); ctx.fill(); }
+        drawFlower(fx, fy, sc, reach.gold ? '#ffd700' : reach.col, 0);
+      }
+    }
+    if (phase === 'intro' || phase === 'ask' || phase === 'chalIntro' || phase === 'result') {
+      const t = now * .001;
+      bee.x = C.x + Math.cos(t * 1.3) * RT * .45 + Math.sin(t * 2.9) * 10 * U; bee.y = C.y + Math.sin(t * 1.7) * RT * .35;
+    }
+    drawBee(bee.x, bee.y, bee.vx, bee.vy, now);
+  }
+  drawFx();
+  ctx.restore();
+  drawHud();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- start ---------- */
+window.__bee = {get: () => ({phase, rs, reach, block, recMain, recAfter, recChal, M, chalResult, sign, mode})};
+resize();
+addEventListener('resize', resize);
+let lastW = 0;
+new ResizeObserver(() => { const w = wrap.parentElement.clientWidth; if (w !== lastW) { lastW = w; resize(); drawStrip(); } }).observe(wrap.parentElement);
+showIntro();
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
