@@ -1,6 +1,6 @@
 ---
 layout: post
-date: 2026-12-12 10:00:00 -0500
+date: 2026-12-11 13:00:00 -0500
 title: "The price of moving: what Parkinson's disease teaches us about speed"
 tags: [Parkinson's disease, vigour, effort, dopamine, basal ganglia, mind in motion]
 ---

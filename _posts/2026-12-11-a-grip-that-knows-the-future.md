@@ -1,6 +1,6 @@
 ---
 layout: post
-date: 2026-12-12 09:00:00 -0500
+date: 2026-12-11 12:00:00 -0500
 title: "A grip that knows the future: how your fingers hold things without dropping them"
 tags: [grasping, grip force, internal models, touch, mind in motion]
 ---
