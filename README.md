@@ -12,5 +12,5 @@ Academic website of Adarsh Kumar, Jekyll, hosted free on GitHub Pages.
 
 - New blog post: add `_posts/YYYY-MM-DD-title.md` (copy front-matter from existing post)
 - Photo: upload square image as `assets/img/profile.jpg`
-- CV PDF: upload as `assets/cv/Adarsh_Kumar_CV.pdf`
-- Scholar/ORCID/LinkedIn: fill URLs in `_config.yml`
+- CV: edit `assets/cv/Adarsh_Kumar_CV.html`, then rebuild the PDF with `python3 _tools/build_cv_pdf.py assets/cv/Adarsh_Kumar_CV.html assets/cv/Adarsh_Kumar_CV.pdf`
+- Scholar/ORCID/LinkedIn: URLs are set in `_config.yml`

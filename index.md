@@ -15,10 +15,12 @@ title: Home
 ## News
 
 <ul class="news-list">
+  <li><span class="news-date">Dec 2026</span><span>New posts in <a href="/blog/#mind-in-motion"><em>Mind in Motion</em></a>, and a new <a href="/play/">Games</a> page with four short games about how the brain moves the body.</span></li>
+  <li><span class="news-date">Nov 2026</span><span>Gave a talk in the Centre for Neuroscience Studies Seminar Series at Queen's University.</span></li>
   <li><span class="news-date">Jul 2026</span><span>Paper published in <em>iScience</em>: contextual cues and transition statistics drive expression of competing motor memories.</span></li>
   <li><span class="news-date">Jun 2026</span><span>Started <a href="/blog/#mind-in-motion"><em>Mind in Motion</em></a>, a public-facing series on the neuroscience of movement, written to be readable by anyone but with depth for specialists.</span></li>
-  <li><span class="news-date">2026</span><span>Released six open-source toolboxes spanning behaviour, modelling, EMG, kinematics, neural decoding, and recurrent-network dynamics. See <a href="/projects/">Projects</a>.</span></li>
-  <li><span class="news-date">2026</span><span>Awarded a Diversity Fellowship at Neural Control of Movement (NCM), Kobe, Japan.</span></li>
+  <li><span class="news-date">Jun 2026</span><span>Released six open-source toolboxes spanning behaviour, modelling, EMG, kinematics, neural decoding, and recurrent-network dynamics. See <a href="/projects/">Projects</a>.</span></li>
+  <li><span class="news-date">2026</span><span>Awarded a Diversity Fellowship at Neural Control of Movement (NCM), Kobe, Japan, and presented two posters at the meeting.</span></li>
   <li><span class="news-date">Oct 2025</span><span>Paper published in <em>Journal of Neurophysiology</em>: interaction between model-based and model-free mechanisms in motor learning.</span></li>
   <li><span class="news-date">Jul 2024</span><span>Paper published in <em>PLOS Biology</em>: limb-related and task-related errors drive sensorimotor learning through separate mechanisms.</span></li>
 </ul>

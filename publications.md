@@ -41,7 +41,7 @@ permalink: /publications/
 <div class="pub">
 <span class="title">Sensorimotor learning in response to errors in task performance</span><br>
 <span class="authors">Sadaphal, D., <span class="me">Kumar, A.</span>, &amp; Mutha, P. K. (2022)</span><br>
-<span class="venue">eNeuro</span>, 9(2)
+<span class="venue">eNeuro</span>, 9(2), ENEURO.0371-21.2022
 <span class="links"><a href="https://doi.org/10.1523/ENEURO.0371-21.2022">doi</a></span>
 </div>
 
@@ -82,6 +82,100 @@ permalink: /publications/
 <span class="links"><a href="https://www.biorxiv.org/content/10.1101/2025.06.26.661747v2">preprint</a></span>
 </div>
 
-## Conference presentations
+## Conference presentations and published abstracts
 
-A full list of conference presentations and published abstracts (NCM, SfN, Brain Stimulation, and others) is available in my <a href="/cv/">CV</a>.
+<div class="pub">
+<span class="title">Context dependent protection of reactivated motor memory</span><br>
+<span class="authors">Sannamath, S., <span class="me">Kumar, A.</span>, Deva Kumar, A., Kaur, R., &amp; Kumar, N. (2026)</span><br>
+<span class="venue">Neural Control of Movement (NCM), Kobe, Japan</span>
+</div>
+
+<div class="pub">
+<span class="title">Consolidation drives flexible, task-specific expression of implicit and explicit motor memory</span><br>
+<span class="authors">Deva Kumar, A., <span class="me">Kumar, A.</span>, &amp; Kumar, N. (2026)</span><br>
+<span class="venue">Neural Control of Movement (NCM), Kobe, Japan</span>
+</div>
+
+<div class="pub">
+<span class="title">Mapping motor pathways with transcranial magnetic stimulation to predict functional outcomes in non-human primate models of chronic stroke</span><br>
+<span class="authors">Wilson, M., Masotti, B., <span class="me">Kumar, A.</span>, Ramírez-García, G., &amp; Cook, D. (2025)</span><br>
+<span class="venue">Canadian Journal of Neurological Sciences</span>, 52(S1), S28
+</div>
+
+<div class="pub">
+<span class="title">The effects of repetitive transcranial magnetic stimulation on the brain of non-human primates with chronic stroke</span><br>
+<span class="authors">Dominguez-Vargas, A.-U., Proulx, C., <span class="me">Kumar, A.</span>, Hildesheim, F., Quessy, S., Thiel, A., Cook, D., Scott, S., &amp; Dancause, N. (2025)</span><br>
+<span class="venue">Brain Stimulation</span>, 18(1), 416
+</div>
+
+<div class="pub">
+<span class="title">Reactivation strengthens human motor memories against interference from competing inputs</span><br>
+<span class="authors">Mutha, P. K., Suresh, T., &amp; <span class="me">Kumar, A.</span> (2025)</span><br>
+<span class="venue">Society for Neuroscience, San Diego, USA</span>
+</div>
+
+<div class="pub">
+<span class="title">Interaction between model-based and model-free mechanisms in motor learning</span><br>
+<span class="authors">Kumar, A. D., <span class="me">Kumar, A.</span>, &amp; Kumar, N. (2025)</span><br>
+<span class="venue">Society for Neuroscience, San Diego, USA</span>
+</div>
+
+<div class="pub">
+<span class="title">Convergence of proprioception and visual feedback across primary motor and premotor dorsal cortex</span><br>
+<span class="authors">Jacobs, M. T., Cross, K. P., <span class="me">Kumar, A.</span>, &amp; Scott, S. H. (2024)</span><br>
+<span class="venue">Society for Neuroscience, Chicago, USA</span>
+</div>
+
+<div class="pub">
+<span class="title">Role of contextual cues on the expression of competing motor memories</span><br>
+<span class="authors"><span class="me">Kumar, A.</span>, &amp; Kumar, N. (2024)</span><br>
+<span class="venue">Neural Control of Movement, Dubrovnik, Croatia</span>
+</div>
+
+<div class="pub">
+<span class="title">Partial convergence of proprioception and visual feedback across primary motor cortex</span><br>
+<span class="authors">Jacobs, M. T., Cross, K. P., <span class="me">Kumar, A.</span>, &amp; Scott, S. H. (2023)</span><br>
+<span class="venue">Society for Neuroscience, New York, USA</span>
+</div>
+
+<div class="pub">
+<span class="title">Distinguishing the contributions of implicit and explicit learning mechanisms to savings in sensorimotor adaptation</span><br>
+<span class="authors">Sharma, A., <span class="me">Kumar, A.</span>, &amp; Mutha, P. K. (2022)</span><br>
+<span class="venue">Society for Neuroscience</span>
+</div>
+
+<div class="pub">
+<span class="title">Interference between competing motor memories occurs when they are implicitly, but not explicitly acquired</span><br>
+<span class="authors">Pathak, A., <span class="me">Kumar, A.</span>, Welsh, T. N., &amp; Mutha, P. K. (2022)</span><br>
+<span class="venue">Neural Control of Movement, Dublin, Ireland</span>
+</div>
+
+<div class="pub">
+<span class="title">Spontaneous recovery in an untrained arm: insight into interlimb generalization of motor memories</span><br>
+<span class="authors"><span class="me">Kumar, A.</span>, &amp; Mutha, P. K. (2021)</span><br>
+<span class="venue">Society for Neuroscience, online</span>
+</div>
+
+<div class="pub">
+<span class="title">Task-based reactivation makes visuomotor memories susceptible to interference</span><br>
+<span class="authors">Suresh, T., <span class="me">Kumar, A.</span>, &amp; Mutha, P. K. (2021)</span><br>
+<span class="venue">Society for Neuroscience, online</span>
+</div>
+
+<div class="pub">
+<span class="title">Movement adaptation and savings upon reach target location perturbations</span><br>
+<span class="authors">Sadaphal, D. P., <span class="me">Kumar, A.</span>, &amp; Mutha, P. K. (2019)</span><br>
+<span class="venue">Society for Neuroscience, Chicago, USA</span>
+</div>
+
+<div class="pub">
+<span class="title">Mechanistic determinants of inter-effector generalization of visuomotor learning</span><br>
+<span class="authors"><span class="me">Kumar, A.</span>, &amp; Mutha, P. K. (2019)</span><br>
+<span class="venue">Neural Control of Movement, Toyama, Japan</span>
+</div>
+
+<div class="pub">
+<span class="title">Learning of a novel movement can transfer to the untrained arm</span><br>
+<span class="authors">Yadav, G., <span class="me">Kumar, A.</span>, &amp; Mutha, P. K. (2017)</span><br>
+<span class="venue">Annual Conference of Cognitive Science, Hyderabad, India</span>
+</div>

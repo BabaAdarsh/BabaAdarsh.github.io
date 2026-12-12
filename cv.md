@@ -37,6 +37,20 @@ Computational and cognitive neuroscience · motor control and sensorimotor learn
 - Guest lecture, "Introduction to Motor Learning," Faculty of Kinesiology and Physical Education, University of Toronto (KPE160H)
 - Teaching assistantships at IIT Gandhinagar (2015-2019): Advanced Probability Theory, Control Systems, Modern Control Theory, Fundamental Neuroscience, Industrial Engineering and Operations Research, and others
 
+## Talks
+
+- Centre for Neuroscience Studies Seminar Series, Queen's University (Nov 2026)
+
+## Conference presentations
+
+Sixteen conference presentations and published abstracts (2017-2026), including Neural Control of Movement and the Society for Neuroscience. The full list is on the <a href="/publications/#conference-presentations-and-published-abstracts">publications page</a>.
+
+## Mentorship
+
+- Mentor to a student team in the Neurotech Discovery Lab (DISC 598), Queen's University (2026)
+- Trained summer interns and graduate students at Queen's in KINARM experiments, EMG and motor-unit studies, and neural data analysis
+- Mentored Master's and PhD trainees at IIT Gandhinagar in motor learning and sensorimotor control; several became co-authors
+
 ## Service
 
 - Ad hoc reviewer: *Journal of Neurophysiology*, *Journal of Neuroscience*, *Cerebral Cortex*, *PLOS Biology*, *eNeuro*, *Motor Control*, *npj Microgravity*
