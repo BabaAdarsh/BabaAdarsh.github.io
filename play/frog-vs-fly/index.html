@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frog vs fly</title>
+<meta name="description" content="A short pond game: help a frog catch as many flies as it can before the sun sets. Made for the movement neuroscience pages of Adarsh Kumar.">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<script>
+/* Which input does this visitor have? touch: phone or tablet. mouse: laptop or desktop. both: touch screen computer.
+   Elements with data-touch, data-mouse and data-both get the matching text. */
+(function(){
+  var m=function(q){return !!(window.matchMedia&&window.matchMedia(q).matches)};
+  var touchOnly=m('(pointer: coarse)')&&m('(hover: none)');
+  var anyTouch=m('(any-pointer: coarse)')||(navigator.maxTouchPoints||0)>0;
+  var input=touchOnly?'touch':(anyTouch?'both':'mouse');
+  window.INPUT=input;
+  document.documentElement.setAttribute('data-input',input);
+  document.addEventListener('DOMContentLoaded',function(){
+    var els=document.querySelectorAll('[data-'+input+']');
+    for(var i=0;i<els.length;i++)els[i].textContent=els[i].getAttribute('data-'+input);
+  });
+})();
+</script>
+<style>
+.back{display:inline-block;font:14px/1.4 Inter,system-ui,-apple-system,sans-serif;color:inherit;margin:0 0 10px}
+[data-input=touch] .if-mouse,[data-input=mouse] .if-touch{display:none}
+</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#141618,#eceeef);--mute:light-dark(#5b6268,#9da5ab);--line:light-dark(#dcdfe2,#2d3236)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,"Times New Roman",serif;overflow-x:clip}
+main{max-width:960px;margin:0 auto;padding:18px max(16px,4vw) 56px}
+h1{font-size:clamp(32px,6vw,44px);line-height:1.05;margin:6px 0 6px;font-weight:600}
+h2{font-size:22px;line-height:1.2;margin:0 0 10px;font-weight:600}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mute)}
+#stage{position:relative;overflow:hidden;background:#0d1a30;user-select:none;-webkit-user-select:none;border:1px solid var(--line)}
+canvas{display:block;width:100%;touch-action:manipulation;cursor:crosshair}
+#card{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(5,10,20,.45)}
+#card[hidden]{display:none}
+#card>div{max-width:420px;width:100%;background:#fff;color:#141618;padding:22px 22px 18px;border-radius:4px;font-family:Georgia,serif}
+#card h3{font-size:26px;line-height:1.1;margin:0 0 8px;font-weight:600}
+#card p{margin:0 0 14px}
+#card .row{display:flex;flex-direction:column;gap:8px}
+button{font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:44px;padding:10px 16px;border-radius:4px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}
+#card button{border-color:#141618;background:#fff;color:#141618;text-align:left}
+#card button.main{background:#141618;color:#fff;text-align:center}
+button:focus-visible{outline:3px solid #3a7bd5;outline-offset:2px}
+#below{padding:14px 0 0}
+#line{font-size:clamp(19px,2.6vw,24px);line-height:1.35;max-width:46ch;min-height:1.4em;margin:0 0 12px}
+#line:empty{display:none}
+#acts,.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl{justify-content:space-between;margin-top:10px}
+#feel[hidden]{display:none}
+#mute{border-color:var(--line);font-weight:400;color:var(--mute)}
+#sci{border-top:1px solid var(--line);margin-top:30px;padding-top:22px}
+#sci[hidden]{display:none}
+.refs{font-size:14px;color:var(--mute)}
+.refs p{margin:0 0 6px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="/play/">All games</a>
+<h1>Frog vs fly</h1>
+<p class="lede">Help the frog catch as many flies as it can before the sun sets.</p>
+
+<div id="stage">
+  <canvas id="cv" aria-label="Pond game: tap or click a fly to flick the frog's tongue at it"></canvas>
+  <div id="card"><div id="cardIn">
+    <h3>Feed the frog</h3>
+    <p><span data-touch="Tap" data-mouse="Click" data-both="Tap or click">Tap</span> a fly to catch it with the tongue. You have 40 flicks before the sun sets.</p>
+    <div class="row"><button class="main" type="button" data-go="play">Play</button></div>
+  </div></div>
+</div>
+
+<div id="below">
+  <p id="line" aria-live="polite"></p>
+  <div id="acts"></div>
+  <div class="ctl">
+    <button id="feel" type="button" hidden>The fly feels off now</button>
+    <button id="mute" type="button" aria-pressed="false">Sound on</button>
+  </div>
+</div>
+
+<section id="sci" hidden>
+  <h2>What scientists found</h2>
+  <p>Seeing takes time. Light becomes a visual signal the brain can act on only after roughly a tenth of a second, so a cricket ball bowled at 140 km/h has travelled about 4 metres by the time you see it.</p>
+  <p>The brain makes up for this by predicting. The visual system appears to push moving objects ahead along their path (Nijhawan, 1994), and internal forward models use copies of the brain's own motor commands to predict what the body will do next (Wolpert and Flanagan, 2001).</p>
+  <p>These predictions are tuned by experience. When an extra visual delay is added, people adapt to it within minutes and show aftereffects when it is taken away (Cunningham, Billock and Tsou, 2001), which is what you just did.</p>
+  <div class="refs">
+    <p>Nijhawan R (1994). Motion extrapolation in catching. Nature 370, 256-257.</p>
+    <p>Wolpert DM, Flanagan JR (2001). Motor prediction. Current Biology 11, R729-R732.</p>
+    <p>Cunningham DW, Billock VA, Tsou BH (2001). Sensorimotor adaptation to violations of temporal contiguity. Psychological Science 12, 532-535.</p>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage'),card=$('card'),cardIn=$('cardIn'),line=$('line'),acts=$('acts'),feel=$('feel'),sci=$('sci'),muteB=$('mute');
+const N=40,TONGUE=70,MAXD=150,WASH=32;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rand=(a,b)=>a+Math.random()*(b-a);
+const randn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>1-(1-t)*(1-t);
+const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const r10=v=>Math.round(v/10)*10;
+const ahead=v=>{v=r10(v);return v>=0?v+' ms ahead of':(-v)+' ms behind'};
+
+let W=600,H=420,S=420,dpr=1,lastW=0;
+let run=1,onset=8,rampLen=12,answer='',feltAt=null;
+let phase='intro',k=0,trials=[],cur=null,caught=0,streak=0;
+let fly=null,hist=[],tongue=null,parts=[],pops=[],shake=0,nextSpawn=0,strikeT=-1e9,gulpT=-1e9,sky=0;
+let rp=null,sc=null;
+const stars=Array.from({length:70},()=>({x:Math.random(),y:Math.random()*.5,r:Math.random()*1.3+.4,p:Math.random()*6}));
+const bugs=Array.from({length:9},()=>({x:Math.random(),y:.2+Math.random()*.4,p:Math.random()*6}));
+
+/* sound */
+let ac=null,muted=false;
+function tone(f0,f1,dur,type,vol){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.03)}catch(e){}}
+muteB.addEventListener('click',()=>{muted=!muted;muteB.setAttribute('aria-pressed',muted);muteB.textContent=muted?'Sound off':'Sound on'});
+
+/* hidden schedule of the visual delay, one value per flick */
+function sched(i){if(i<onset)return 0;if(i<onset+rampLen)return MAXD*(i-onset+1)/rampLen;if(i<WASH)return MAXD;return 0}
+
+function resize(){
+  const w=Math.round(stage.clientWidth);if(!w||w===lastW)return;lastW=w;W=w;
+  H=Math.round(W<620?Math.min(innerHeight*.72,W*1.25):Math.min(W*.62,innerHeight*.76));H=Math.max(H,340);S=Math.min(W,H);
+  dpr=Math.min(2,window.devicePixelRatio||1);cv.style.height=H+'px';cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+}
+const R=()=>S*.052;
+const frogPos=()=>({x:W/2,y:H*.86,s:S*.12});
+const mouth=()=>{const f=frogPos();return{x:f.x,y:f.y-f.s*.3}};
+
+/* fly motion */
+function spawn(now){
+  const side=Math.floor(Math.random()*3);let x,y,th;
+  if(side===0){x=rand(.25,.75)*W;y=-S*.05;th=rand(1.1,2)}
+  else if(side===1){x=-S*.05;y=rand(.12,.4)*H;th=rand(-.4,.5)}
+  else{x=W+S*.05;y=rand(.12,.4)*H;th=Math.PI+rand(-.5,.4)}
+  fly={x,y,th,om:0,sp:rand(.9,1.12)*.5*S,d:sched(k),born:now,state:'fly',inside:false,endAt:0};
+  hist=[{t:now-2500,x,y},{t:now,x,y}];
+}
+function posIn(a,t){
+  if(!a.length)return{x:0,y:0};if(t<=a[0].t)return{x:a[0].x,y:a[0].y};
+  const n=a.length-1;if(t>=a[n].t)return{x:a[n].x,y:a[n].y};
+  let lo=0,hi=n;while(hi-lo>1){const m=(lo+hi)>>1;if(a[m].t<=t)lo=m;else hi=m}
+  const p=a[lo],q=a[hi],f=(t-p.t)/((q.t-p.t)||1);return{x:p.x+(q.x-p.x)*f,y:p.y+(q.y-p.y)*f};
+}
+function seen(now){const d=fly?fly.d:0,p=posIn(hist,now-d),q=posIn(hist,now-d-50);return{x:p.x,y:p.y,vx:(p.x-q.x)/.05,vy:(p.y-q.y)/.05}}
+function tipAt(t,tg,m){
+  if(t<tg.t0)return null;
+  if(t<tg.t0+TONGUE){const f=ease((t-tg.t0)/TONGUE);return{x:lerp(m.x,tg.ax,f),y:lerp(m.y,tg.ay,f)}}
+  const back=tg.hit?260:200,f=clamp((t-tg.t0-TONGUE)/back,0,1);if(f>=1)return null;
+  const e=f*f;return{x:lerp(tg.ax,m.x,e),y:lerp(tg.ay,m.y,e)};
+}
+function step(dt,now){
+  const f=fly;if(!f)return;
+  if(f.state==='caught'){const p=tongue&&tipAt(now,tongue,mouth());if(p){f.x=p.x;f.y=p.y}else{const m=mouth();f.x=m.x;f.y=m.y}}
+  else if(f.state==='flee'){f.x+=Math.cos(f.th)*f.sp*3.2*dt;f.y+=Math.sin(f.th)*f.sp*3.2*dt;f.th+=Math.sin(now/45)*.08}
+  else{
+    f.om+=-2*f.om*dt+2*Math.sqrt(dt)*randn();
+    const x0=W*.07,x1=W*.93,y0=H*.07,y1=H*.6,pd=S*.1;
+    const inside=f.x>x0&&f.x<x1&&f.y>y0&&f.y<y1;if(inside)f.inside=true;
+    if(!inside||f.x<x0+pd||f.x>x1-pd||f.y<y0+pd||f.y>y1-pd){const dd=wrap(Math.atan2(H*.33-f.y,W/2-f.x)-f.th);f.th+=dd*Math.min(1,(f.inside?4:7)*dt)}
+    f.th+=f.om*dt;const v=f.sp*(1+.12*Math.sin(now/330+f.born));
+    f.x+=Math.cos(f.th)*v*dt;f.y+=Math.sin(f.th)*v*dt;
+    if(f.inside){f.x=clamp(f.x,x0,x1);f.y=clamp(f.y,y0,y1)}
+  }
+  hist.push({t:now,x:f.x,y:f.y});while(hist.length>2&&hist[1].t<now-3000)hist.shift();
+}
+
+/* input */
+function strike(e){
+  if(phase!=='play')return;const now=performance.now(),f=fly;
+  if(!f||f.state!=='fly'||tongue||now-f.born<f.d+250)return;
+  const r=cv.getBoundingClientRect(),ax=e.clientX-r.left,ay=e.clientY-r.top;
+  const s=seen(now),spd=Math.hypot(s.vx,s.vy);
+  let lead=null,lat=null;
+  if(spd>S*.08){lead=((ax-s.x)*s.vx+(ay-s.y)*s.vy)/spd/spd*1000;lat=((ay-s.y)*s.vx-(ax-s.x)*s.vy)/spd/spd*1000}
+  tongue={t0:now,ax,ay,hit:false};
+  cur={k,d:f.d,tc:now,aim:{x:ax,y:ay},lead,lat,hit:false,m:mouth()};
+  strikeT=now;tone(520,1500,.07,'triangle',.07);
+}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();strike(e)});
+feel.addEventListener('click',()=>{if(phase==='play'&&!feltAt){feltAt={k:k+1,d:Math.round(sched(k))};feel.textContent='Noted at flick '+(k+1);feel.disabled=true}});
+
+function burst(x,y,n,cols,sp){for(let i=0;i<n;i++){const a=rand(0,6.28),v=rand(.3,1)*sp;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.3,b:performance.now(),life:rand(350,650),c:cols[i%cols.length],r:rand(1.5,3.5)})}}
+
+function tick(now){
+  if(phase!=='play')return;
+  if(tongue&&!tongue.done&&now-tongue.t0>=TONGUE){
+    tongue.done=true;const hit=Math.hypot(fly.x-tongue.ax,fly.y-tongue.ay)<R();tongue.hit=hit;cur.hit=hit;
+    if(hit){
+      const sv=seen(now);fly.state='caught';caught++;streak++;
+      burst(tongue.ax,tongue.ay,14,['#fff6c8','#ffd35a','#ffffff'],S*.5);burst(sv.x,sv.y,8,['#fff6c8','#ffffff'],S*.35);
+      shake=calm?0:1;gulpT=now+260;setTimeout(()=>tone(320,90,.2,'sine',.18),200);
+      pops.push({x:tongue.ax,y:tongue.ay,t:now,s:streak>=3?streak+' in a row!':['Gulp!','Yum!','Snap!','Got it!'][caught%4]});
+      fly.endAt=now+260;
+    }else{
+      fly.state='flee';fly.th=Math.atan2(-Math.abs(fly.y-tongue.ay)-S*.25,fly.x-tongue.ax);streak=0;
+      burst(tongue.ax,tongue.ay,5,['rgba(255,255,255,.7)'],S*.18);tone(800,260,.12,'sawtooth',.025);
+      fly.endAt=now+900+fly.d;
+    }
+  }
+  if(tongue&&tongue.done&&now-tongue.t0>=TONGUE+(tongue.hit?260:200))tongue=null;
+  if(fly&&fly.endAt&&now>=fly.endAt&&!tongue){
+    cur.samp=hist.filter(p=>p.t>=cur.tc-1100).map(p=>({t:p.t,x:p.x,y:p.y}));
+    trials.push(cur);cur=null;fly=null;k++;
+    if(k>=N){endRound();return}
+    nextSpawn=now+rand(250,450);
+  }
+  if(!fly&&k<N&&now>=nextSpawn)spawn(now);
+}
+
+/* drawing */
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+function grad(stops,p){let i=0;while(i<stops.length-2&&p>stops[i+1][0])i++;const a=stops[i],b=stops[i+1],t=clamp((p-a[0])/(b[0]-a[0]),0,1),A=hex(a[1]),B=hex(b[1]);return'rgb('+A.map((v,j)=>Math.round(lerp(v,B[j],t))).join(',')+')'}
+const SKY_T=[[0,'#4f8fcf'],[.45,'#3d5a96'],[.75,'#232c5e'],[1,'#0b1230']];
+const SKY_B=[[0,'#f7dc98'],[.45,'#f39a5d'],[.75,'#b4566e'],[1,'#2b305c']];
+const WAT_T=[[0,'#5c8fa6'],[.5,'#4b5e86'],[1,'#151c3a']];
+const WAT_B=[[0,'#244e5e'],[.5,'#1e2b4a'],[1,'#070b1c']];
+const SHORE=[[0,'#3c6a52'],[.5,'#2a3e4a'],[1,'#0c1428']];
+
+function scene(now,p){
+  const hz=H*.62;
+  let g=ctx.createLinearGradient(0,0,0,hz);g.addColorStop(0,grad(SKY_T,p));g.addColorStop(1,grad(SKY_B,p));ctx.fillStyle=g;ctx.fillRect(0,0,W,hz);
+  const sa=clamp((p-.55)/.4,0,1);
+  if(sa>0)stars.forEach(s=>{ctx.fillStyle='rgba(255,255,240,'+(sa*(.5+.5*Math.sin(now/700+s.p)))+')';ctx.fillRect(s.x*W,s.y*H,s.r,s.r)});
+  const sx=W*.72,sy=lerp(H*.16,H*.68,clamp(p/.9,0,1)),sr=S*.07;
+  let sg=ctx.createRadialGradient(sx,sy,sr*.6,sx,sy,sr*3.4);sg.addColorStop(0,'rgba(255,230,160,.45)');sg.addColorStop(1,'rgba(255,230,160,0)');
+  ctx.fillStyle=sg;ctx.fillRect(sx-sr*4,sy-sr*4,sr*8,sr*8);
+  ctx.fillStyle=grad([[0,'#fff4c9'],[.6,'#ffb067'],[1,'#ff7a48']],p);ctx.beginPath();ctx.arc(sx,sy,sr,0,7);ctx.fill();
+  const ma=clamp((p-.7)/.3,0,1);
+  if(ma>0){const mx=W*.2,my=H*.14,mr=S*.045;ctx.globalAlpha=ma;ctx.fillStyle='#f4ecd6';ctx.beginPath();ctx.arc(mx,my,mr,0,7);ctx.fill();ctx.fillStyle=grad(SKY_T,p);ctx.beginPath();ctx.arc(mx+mr*.45,my-mr*.15,mr*.9,0,7);ctx.fill();ctx.globalAlpha=1}
+  ctx.fillStyle=grad(SHORE,p);ctx.beginPath();ctx.moveTo(0,hz);
+  for(let x=0;x<=W+16;x+=16)ctx.lineTo(x,hz-S*.035-S*.03*Math.abs(Math.sin(x*.019))-S*.018*Math.sin(x*.061));
+  ctx.lineTo(W,hz);ctx.fill();
+  g=ctx.createLinearGradient(0,hz,0,H);g.addColorStop(0,grad(WAT_T,p));g.addColorStop(1,grad(WAT_B,p));ctx.fillStyle=g;ctx.fillRect(0,hz,W,H-hz);
+  if(sy<hz+sr){ctx.fillStyle='rgba(255,210,140,'+(.28*(1-p))+')';for(let i=0;i<6;i++){const w=S*(.16-i*.02);ctx.fillRect(sx-w/2+Math.sin(now/900+i)*5,hz+6+i*(H-hz)*.09,w,2)}}
+  const fa=clamp((p-.45)/.4,0,1);
+  if(fa>0)bugs.forEach(b=>{const x=b.x*W+Math.sin(now/1600+b.p)*24,y=b.y*H+Math.cos(now/2000+b.p)*16,a=fa*(.4+.4*Math.sin(now/500+b.p*3));ctx.fillStyle='rgba(255,240,140,'+Math.max(0,a)+')';ctx.beginPath();ctx.arc(x,y,2.2,0,7);ctx.fill()});
+  const pad=(x,y,rx,ry)=>{ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x+3,y+4,rx,ry,0,0,7);ctx.fill();
+    ctx.fillStyle=grad([[0,'#4f9a4f'],[1,'#22472f']],p);ctx.beginPath();ctx.moveTo(x,y);ctx.ellipse(x,y,rx,ry,0,.3,5.98);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(x,y,rx*.9,ry*.8,0,3.4,5.7);ctx.stroke()};
+  pad(W*.12,H*.78,S*.08,S*.024);pad(W*.88,H*.81,S*.09,S*.027);pad(W*.74,H*.69,S*.05,S*.015);pad(W*.26,H*.68,S*.045,S*.013);
+  const rr=(now/1800)%1;ctx.strokeStyle='rgba(255,255,255,'+(.18*(1-rr))+')';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(W/2,H*.93,S*(.26+.12*rr),S*(.07+.03*rr),0,0,7);ctx.stroke();
+  pad(W/2,H*.93,S*.26,S*.07);
+  const reedC=grad([[0,'#2e5a3a'],[1,'#0a1520']],p);
+  [[.03,.4,9],[.065,.32,-6],[.1,.45,13],[.93,.38,-11],[.965,.47,-4],[.9,.29,7]].forEach(r=>{const x=W*r[0],h=H*r[1],sw=Math.sin(now/1300+x)*3;
+    ctx.strokeStyle=reedC;ctx.lineWidth=Math.max(2,S*.008);ctx.beginPath();ctx.moveTo(x,H);ctx.quadraticCurveTo(x+r[2]*.4,H-h*.5,x+r[2]+sw,H-h);ctx.stroke();
+    ctx.fillStyle=grad([[0,'#6b4a2b'],[1,'#24180f']],p);ctx.beginPath();ctx.ellipse(x+r[2]+sw,H-h-S*.026,S*.012,S*.032,r[2]*.004,0,7);ctx.fill()});
+}
+function drawFly(x,y,now,a,glow){
+  const s=S*.017,f=Math.abs(Math.sin(now*.075));
+  ctx.save();ctx.globalAlpha=a;ctx.translate(x+Math.sin(now*.09)*1.1,y+Math.cos(now*.11)*1.1);
+  if(glow){const g=ctx.createRadialGradient(0,0,s,0,0,s*5);g.addColorStop(0,'rgba(255,236,150,.55)');g.addColorStop(1,'rgba(255,236,150,0)');ctx.fillStyle=g;ctx.fillRect(-s*5,-s*5,s*10,s*10)}
+  ctx.fillStyle='rgba(225,240,250,.78)';
+  ctx.beginPath();ctx.ellipse(-s*.65,-s*.65,s*.55,s*(.3+.65*f),-.5,0,7);ctx.ellipse(s*.65,-s*.65,s*.55,s*(.3+.65*f),.5,0,7);ctx.fill();
+  ctx.fillStyle=glow?'#3a2a10':'#161819';ctx.beginPath();ctx.ellipse(0,0,s*.75,s,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(0,-s*.95,s*.5,0,7);ctx.fill();
+  ctx.fillStyle='#c4392b';ctx.beginPath();ctx.arc(-s*.3,-s*1.05,s*.22,0,7);ctx.arc(s*.3,-s*1.05,s*.22,0,7);ctx.fill();
+  ctx.restore();
+}
+function drawFrog(look,now){
+  const F=frogPos(),s=F.s,cx=F.x,cy=F.y;
+  const st=clamp((now-strikeT)/180,0,1),stretch=st<1?.1*(1-st):0,gp=(now-gulpT)/320,bulge=gp>0&&gp<1?Math.sin(gp*Math.PI):0;
+  const breath=1+.018*Math.sin(now/420);
+  ctx.save();ctx.translate(cx,cy+s*.6);ctx.scale(breath*(1-stretch*.5),breath*(1+stretch));ctx.translate(-cx,-(cy+s*.6));
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(cx,cy+s*.62,s*1.25,s*.2,0,0,7);ctx.fill();
+  ctx.fillStyle='#3f7d3b';ctx.beginPath();ctx.ellipse(cx-s*1.05,cy+s*.38,s*.56,s*.32,.3,0,7);ctx.ellipse(cx+s*1.05,cy+s*.38,s*.56,s*.32,-.3,0,7);ctx.fill();
+  ctx.fillStyle='#5ba84b';ctx.beginPath();ctx.ellipse(cx,cy,s*1.12,s*.8,0,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.13)';ctx.beginPath();ctx.ellipse(cx-s*.3,cy-s*.35,s*.55,s*.2,-.2,0,7);ctx.fill();
+  ctx.fillStyle='#d3e69d';ctx.beginPath();ctx.ellipse(cx,cy+s*.32,s*.74*(1+bulge*.2),s*.42*(1+bulge*.35),0,0,7);ctx.fill();
+  const blink=(now%4300)<110||bulge>.5;
+  [-1,1].forEach(q=>{const ex=cx+q*s*.56,ey=cy-s*.7;
+    ctx.fillStyle='#5ba84b';ctx.beginPath();ctx.arc(ex,ey,s*.37,0,7);ctx.fill();
+    if(blink){ctx.strokeStyle='#244d22';ctx.lineWidth=Math.max(2,s*.05);ctx.beginPath();ctx.arc(ex,ey,s*.2,.2,2.9);ctx.stroke();return}
+    ctx.fillStyle='#fffdf2';ctx.beginPath();ctx.arc(ex,ey,s*.28,0,7);ctx.fill();
+    const a=Math.atan2(look.y-ey,look.x-ex);
+    ctx.fillStyle='#141c1b';ctx.beginPath();ctx.arc(ex+Math.cos(a)*s*.1,ey+Math.sin(a)*s*.1,s*.14,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex+Math.cos(a)*s*.1-s*.05,ey+Math.sin(a)*s*.1-s*.05,s*.045,0,7);ctx.fill()});
+  ctx.fillStyle='rgba(235,120,130,.45)';ctx.beginPath();ctx.arc(cx-s*.7,cy-s*.12,s*.11,0,7);ctx.arc(cx+s*.7,cy-s*.12,s*.11,0,7);ctx.fill();
+  const m=mouth();ctx.strokeStyle='#244d22';ctx.lineWidth=Math.max(2,s*.05);ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(cx-s*.44,m.y-s*.04);ctx.quadraticCurveTo(cx,m.y+s*.14+stretch*s,cx+s*.44,m.y-s*.04);ctx.stroke();
+  ctx.restore();
+}
+function drawTongue(m,t){ctx.strokeStyle='#e35a76';ctx.lineCap='round';ctx.lineWidth=S*.02;ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(t.x,t.y);ctx.stroke();ctx.fillStyle='#f27d95';ctx.beginPath();ctx.arc(t.x,t.y,S*.023,0,7);ctx.fill()}
+function label(txt,x,y,col,size){ctx.save();ctx.font='600 '+(size||14)+'px system-ui,-apple-system,sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(5,10,25,.8)';ctx.strokeText(txt,x,y);ctx.fillStyle=col;ctx.fillText(txt,x,y);ctx.restore()}
+function hud(){
+  ctx.save();ctx.font='600 15px system-ui,-apple-system,sans-serif';ctx.textBaseline='middle';
+  const t='Flies '+caught,w=ctx.measureText(t).width+20;ctx.fillStyle='rgba(5,12,28,.45)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(10,10,w,28,14);else ctx.rect(10,10,w,28);ctx.fill();
+  ctx.fillStyle='#fff8e6';ctx.fillText(t,20,24);ctx.restore();
+}
+function fx(now){
+  parts=parts.filter(q=>now-q.b<q.life);
+  parts.forEach(q=>{const t=(now-q.b)/1000;ctx.globalAlpha=1-(now-q.b)/q.life;ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(q.x+q.vx*t,q.y+q.vy*t+S*.6*t*t,q.r,0,7);ctx.fill()});ctx.globalAlpha=1;
+  pops=pops.filter(q=>now-q.t<900);
+  pops.forEach(q=>{const a=(now-q.t)/900,sc2=1+.25*Math.sin(Math.min(1,a*4)*Math.PI);ctx.save();ctx.globalAlpha=1-a;ctx.translate(q.x,q.y-24-a*30);ctx.scale(sc2,sc2);label(q.s,0,0,'#fff3c8',20);ctx.restore()});
+}
+
+/* live play frame */
+function playFrame(now){
+  sky=lerp(sky,k/N,.02);
+  scene(now,sky);
+  const showFly=fly&&fly.state!=='caught';const s=fly?seen(now):null;
+  if(showFly)drawFly(s.x,s.y,now,1,false);
+  let t=null;const m=mouth();
+  if(tongue){t=tipAt(now,tongue,m);if(t){drawTongue(m,t);if(fly&&fly.state==='caught')drawFly(t.x,t.y,now,1,false)}}
+  drawFrog(t||(showFly?s:{x:W/2,y:H*.3}),now);
+  fx(now);hud();
+}
+
+/* round end and reveal */
+function stats(){
+  const L=(a,b)=>trials.filter(t=>t.k>=a&&t.k<b&&t.lead!=null).map(t=>t.lead);
+  const base=med(L(2,onset)),hold=med(L(onset+rampLen+4,WASH)),wash=med(L(WASH,WASH+3));
+  const hitsIn=(a,b)=>trials.filter(t=>t.k>=a&&t.k<b&&t.hit).length;
+  return{base:base==null?0:base,hold:hold==null?0:hold,wash:wash==null?0:wash,hb:hitsIn(0,onset),hh:hitsIn(onset+rampLen,WASH),hw:hitsIn(WASH,N)};
+}
+function endRound(){
+  phase='ask';fly=null;tongue=null;feel.hidden=true;
+  if(run===1){
+    cardIn.innerHTML='<h3>The sun has set</h3><p>The frog ate '+caught+' flies. Before you see the replay, one quick question.</p><p><b>Did anything change while you played?</b></p><div class="row"><button type="button" data-a="same">No, it felt the same all along</button><button type="button" data-a="harder">It got harder for a while</button><button type="button" data-a="unsure">Not sure</button></div>';
+    card.hidden=false;cardIn.querySelector('button').focus({preventScroll:true});
+  }else startReplay();
+}
+card.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go==='play'){card.hidden=true;begin()}
+  if(b.dataset.a){answer=b.dataset.a;card.hidden=true;startReplay()}
+});
+function pickTrial(){
+  const hold=trials.filter(t=>t.d>=MAXD&&t.k<WASH&&t.lead!=null);
+  const hits=hold.filter(t=>t.hit).sort((a,b)=>b.lead-a.lead);
+  if(hits.length)return hits[0];
+  if(hold.length)return hold.slice().sort((a,b)=>b.lead-a.lead)[0];
+  return trials.filter(t=>t.d>0).pop()||trials[trials.length-1];
+}
+function startReplay(){
+  phase='replay';const tr=pickTrial();
+  rp={tr,start:performance.now(),slow:.12,froze:false};
+  line.textContent='Here is flick '+(tr.k+1)+', near sunset, slowed down 8 times. Watch the two flies.';
+  setActs([]);
+}
+function replayFrame(now){
+  const tr=rp.tr,el=now-rp.start,t0=tr.tc-650,arr=tr.tc+TONGUE,freezeAt=(arr-t0)/rp.slow,hold=1700;
+  let tau;
+  if(el<freezeAt)tau=t0+el*rp.slow;
+  else if(el<freezeAt+hold)tau=arr;
+  else tau=Math.min(arr+260,arr+(el-freezeAt-hold)*rp.slow);
+  if(el>=freezeAt&&!rp.froze){rp.froze=true;
+    line.textContent='The fly you saw was '+Math.round(tr.d)+' ms in the past. The glowing one is where it really was, and your tongue '+(tr.hit?'went straight to it.':tr.lead>tr.d*.5?'went ahead of the fly you saw, towards the real one.':'went for the fly you saw, so the real one got away.');
+    setActs([['Show every strike','scatter',true],['Watch again','again']]);}
+  scene(now,1);
+  const real=posIn(tr.samp,tau),ghost=posIn(tr.samp,tau-tr.d);
+  ctx.save();ctx.setLineDash([3,5]);ctx.lineWidth=2;
+  ctx.strokeStyle='rgba(255,236,150,.55)';ctx.beginPath();for(let q=tau-350;q<=tau;q+=16){const p=posIn(tr.samp,q);q===tau-350?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y)}ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.45)';ctx.beginPath();for(let q=tau-350;q<=tau;q+=16){const p=posIn(tr.samp,q-tr.d);q===tau-350?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y)}ctx.stroke();ctx.restore();
+  const caughtNow=tr.hit&&tau>=arr;
+  if(!(tr.hit&&tau-tr.d>=arr))drawFly(ghost.x,ghost.y,now,1,false);
+  const m=tr.m,tg={t0:tr.tc,ax:tr.aim.x,ay:tr.aim.y,hit:tr.hit},tp=tipAt(tau,tg,m);
+  if(tp)drawTongue(m,tp);
+  if(caughtNow&&tp)drawFly(tp.x,tp.y,now,.95,true);else if(!caughtNow)drawFly(real.x,real.y,now,.95,true);
+  drawFrog(ghost,now);
+  const fr=el>=freezeAt&&el<freezeAt+hold+800;
+  label('what you saw',ghost.x,ghost.y+S*.07,'#ffffff');
+  label('where it really was',real.x,real.y-S*.06,'#ffe68a');
+  if(fr){ctx.save();ctx.strokeStyle='#ffe68a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(ghost.x,ghost.y);ctx.lineTo(real.x,real.y);ctx.stroke();ctx.restore();
+    label(Math.round(tr.d)+' ms',(ghost.x+real.x)/2,(ghost.y+real.y)/2-10,'#ffe68a',16)}
+  label('slow motion',W-60,24,'rgba(255,255,255,.75)',13);
+}
+function startScatter(){
+  phase='scatter';const st=stats();sc={start:performance.now(),st,said:false};
+  const pre={same:'You said nothing changed. ',harder:'You said it got harder for a while. You were right. ',unsure:'You were not sure anything changed. '}[answer]||'';
+  const adapt=r10(st.hold-st.base);
+  let txt=pre+'From flick '+(onset+1)+', the fly you saw slowly slipped '+MAXD+' ms into the past. ';
+  txt+=adapt>=40?'Your brain caught on before you did: you went from aiming '+ahead(st.base)+' the fly you saw to '+ahead(st.hold)+' it.':'Your aim barely moved, so the ghost fly kept getting away.';
+  if(run===2)txt='This time the change began at flick '+(onset+1)+'. '+(!feltAt?'You never pressed the button, even knowing the trick. ':feltAt.d===0?'You pressed the button at flick '+feltAt.k+', before anything had changed. ':'You pressed the button at flick '+feltAt.k+', when the fly was already '+feltAt.d+' ms in the past. ')+(adapt>=40?'Your aim still moved '+adapt+' ms further ahead to keep up.':'');
+  line.textContent=txt;setActs([]);
+}
+function scatterFrame(now){
+  scene(now,1);ctx.fillStyle='rgba(4,8,22,.62)';ctx.fillRect(0,0,W,H);
+  const el=now-sc.start,st=sc.st;
+  const x0=W*.08,x1=W*.94,yc=H*.42,sp=Math.min((x1-x0)/560,(H*.62)/420),X=v=>x0+(v+130)*sp,Y=v=>yc+v*sp;
+  label('Every strike, seen from the fly',W/2,30,'#ffffff',16);
+  ctx.save();ctx.setLineDash([4,6]);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(X(-130),yc);ctx.lineTo(X(420),yc);ctx.stroke();ctx.restore();
+  ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.moveTo(X(420),yc);ctx.lineTo(X(408),yc-6);ctx.lineTo(X(408),yc+6);ctx.fill();
+  label('the fly flies this way',X(330),yc-12,'rgba(255,255,255,.7)',12);
+  drawFly(X(0),yc,now,1,false);label('the fly you saw',X(0),yc+S*.08,'#ffffff',13);
+  const showReal=el>1200;
+  if(showReal){drawFly(X(MAXD),yc,now,.9,true);label('where it really was',X(MAXD),yc-S*.07,'#ffe68a',13)}
+  const per=Math.min(90,4200/N),n=Math.min(trials.length,Math.floor(el/per));
+  for(let i=0;i<n;i++){const t=trials[i];if(t.lead==null)continue;
+    const c=t.k>=WASH?'#ff7d8f':t.d>0?'rgba(120,214,255,'+(.45+.55*t.d/MAXD)+')':'#ffd25a';
+    const x=X(clamp(t.lead,-130,420)),y=Y(clamp(t.lat,-200,200)),age=clamp((el-i*per)/250,0,1),r=(t.hit?5.5:4.5)*(1+.6*(1-age));
+    ctx.beginPath();ctx.arc(x,y,r,0,7);if(t.hit){ctx.fillStyle=c;ctx.fill()}else{ctx.strokeStyle=c;ctx.lineWidth=2;ctx.stroke()}}
+  if(n>=trials.length){
+    const mk=(v,c,txt,row)=>{const x=X(clamp(v,-130,420));ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x,yc+S*.16+row*22);ctx.lineTo(x,yc+S*.19+row*22);ctx.stroke();label(txt,x,yc+S*.16+row*22-5,c,12)};
+    mk(st.base,'#ffd25a','at first',0);mk(st.hold,'#78d6ff','near sunset',1);mk(st.wash,'#ff7d8f','after it vanished',2);
+    label('filled dot: caught      ring: missed',W/2,H-16,'rgba(255,255,255,.7)',12);
+    if(!sc.said){sc.said=true;const over=r10(st.wash-st.base);
+      line.textContent+=over>=60?' Then, for the last 8 flies, the delay was gone. Your brain kept predicting anyway: you aimed '+ahead(st.wash)+' the fly and overshot.':' Then, for the last 8 flies, the delay was gone, and your aim settled back to '+ahead(st.wash)+' the fly.';
+      setActs([['What scientists found','sci',true]])}
+  }
+}
+function setActs(list){acts.innerHTML='';list.forEach(([t,a,main])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.dataset.act=a;if(main)b.className='main';acts.appendChild(b)})}
+acts.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
+  if(a==='again'){rp.start=performance.now();rp.froze=false;line.textContent='Watch the two flies again.';setActs([])}
+  if(a==='scatter')startScatter();
+  if(a==='sci'){sci.hidden=false;setActs([['Play again and catch the moment it changes','replay',true]]);sci.scrollIntoView({behavior:calm?'auto':'smooth',block:'start'})}
+  if(a==='replay'){run=2;begin();stage.scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})}
+});
+
+function begin(){
+  onset=run===1?8:4+Math.floor(Math.random()*7);rampLen=run===1?12:10;
+  phase='play';k=0;trials=[];cur=null;caught=0;streak=0;fly=null;tongue=null;sky=0;nextSpawn=performance.now()+400;feltAt=null;rp=null;sc=null;
+  if(run===2){feel.hidden=false;feel.disabled=false;feel.textContent='The fly feels off now';line.textContent='Same game, but this time the change starts at a random moment. Press the button below as soon as you feel it.'}
+  else line.textContent='';
+  setActs([]);tone(400,600,.08,'sine',.05);
+}
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(phase==='play'){step(dt,now);tick(now)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(shake>.02){ctx.translate((Math.random()-.5)*shake*S*.025,(Math.random()-.5)*shake*S*.025);shake*=.85}else shake=0;
+  if(phase==='replay')replayFrame(now);
+  else if(phase==='scatter')scatterFrame(now);
+  else if(phase==='play'||phase==='ask'){if(phase==='ask'){scene(now,1);drawFrog({x:W/2,y:H*.3},now);hud()}else playFrame(now)}
+  else{scene(now,0);const t=now/1000;drawFly(W/2+Math.cos(t*1.3)*W*.22,H*.32+Math.sin(t*2.1)*H*.1,now,1,false);drawFrog({x:W/2+Math.cos(t*1.3)*W*.22,y:H*.32},now)}
+  requestAnimationFrame(frame);
+}
+new ResizeObserver(()=>resize()).observe(stage);
+addEventListener('resize',()=>{lastW=0;resize()});
+resize();requestAnimationFrame(t=>{last=t;frame(t)});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The falling cat</title>
+<meta name="description" content="A physics puzzle: a cat is upside down and not spinning. Make it land on its feet. Made for the movement neuroscience pages of Adarsh Kumar.">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<script>
+/* Which input does this visitor have? touch: phone or tablet. mouse: laptop or desktop. both: touch screen computer.
+   Elements with data-touch, data-mouse and data-both get the matching text. */
+(function(){
+  var m=function(q){return !!(window.matchMedia&&window.matchMedia(q).matches)};
+  var touchOnly=m('(pointer: coarse)')&&m('(hover: none)');
+  var anyTouch=m('(any-pointer: coarse)')||(navigator.maxTouchPoints||0)>0;
+  var input=touchOnly?'touch':(anyTouch?'both':'mouse');
+  window.INPUT=input;
+  document.documentElement.setAttribute('data-input',input);
+  document.addEventListener('DOMContentLoaded',function(){
+    var els=document.querySelectorAll('[data-'+input+']');
+    for(var i=0;i<els.length;i++)els[i].textContent=els[i].getAttribute('data-'+input);
+  });
+})();
+</script>
+<style>
+.back{display:inline-block;font:14px/1.4 Inter,system-ui,-apple-system,sans-serif;color:inherit;margin:0 0 10px}
+[data-input=touch] .if-mouse,[data-input=mouse] .if-touch{display:none}
+</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#ececec);--mute:light-dark(#555555,#a9a9a9);--line:light-dark(#d9d9d9,#383838)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Times New Roman",serif;overflow-x:clip}
+main{max-width:1000px;margin:0 auto;padding:clamp(18px,4vw,40px) max(16px,4vw) 56px}
+h1{font-size:clamp(32px,5vw,44px);line-height:1.05;font-weight:600;margin:0 0 10px}
+h2{font-size:24px;line-height:1.2;font-weight:600;margin:0 0 10px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mute);margin-bottom:16px}
+.stage{position:relative;width:100%;aspect-ratio:16/10;max-height:80vh;overflow:hidden;background:#29545a;border-radius:6px}
+@media(max-width:640px){.stage{aspect-ratio:3/4;max-height:86vh}}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}
+canvas:focus-visible{outline:3px solid #ffd36b;outline-offset:-3px}
+button{font:600 16px system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #141414;background:#141414;color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:#141414}
+button:focus-visible{outline:3px solid #2f6db5;outline-offset:2px}
+#drop{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#fff;color:#141414;border-color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+#drop[hidden],.over[hidden],#reveal[hidden]{display:none}
+.over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,14,20,.45);padding:14px}
+.card{background:#fff;color:#141414;border-radius:10px;padding:18px 20px;max-width:440px;width:100%;font:16px/1.5 system-ui,sans-serif}
+.card h3{font:600 20px/1.25 Georgia,serif;margin:0 0 8px}
+.card p{margin:0 0 10px}
+.card .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.card .opts{display:grid;gap:8px;margin-top:10px}
+.card .opts button{background:#fff;color:#141414;text-align:left;border-radius:10px;padding:8px 14px;font-weight:500}
+.card .hint{border-left:3px solid #d9822b;padding-left:10px}
+#reveal{margin-top:28px}
+.big{font-size:clamp(22px,3.4vw,30px);line-height:1.25;margin:0 0 14px;max-width:34ch}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px;margin:18px 0 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0}
+.nums b{display:block;font-size:30px;line-height:1.1;font-weight:600}
+.nums span{display:block;color:var(--mute);font:15px/1.4 system-ui,sans-serif}
+.again{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 28px}
+.again button{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.again button.ghost{background:transparent;color:var(--ink)}
+.sci{border-top:1px solid var(--line);padding-top:18px}
+.refs{padding-left:20px;font-size:15px;max-width:80ch;color:var(--mute)}
+.refs li{margin-bottom:6px}
+.small{font:15px/1.5 system-ui,sans-serif;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="/play/">All games</a>
+<h1>The falling cat</h1>
+<p class="lede">The cat is upside down and not spinning at all. Drop it and make it land on its feet.</p>
+<p class="small if-mouse">Made for two thumbs on a phone or tablet. On a laptop it works with the keyboard: W A S D move the left pad and the arrow keys move the right pad, both at once. A mouse moves one pad at a time.</p>
+
+<div class="stage" id="stage">
+ <canvas id="cv" tabindex="0" aria-label="Falling cat game. Two pads change the cat's shape: Bend on the left, Twist and paws on the right. Keyboard: W A S D and the arrow keys, space to drop."></canvas>
+ <button id="drop" type="button">Drop the cat</button>
+ <div class="over" id="over" hidden><div class="card" id="card"></div></div>
+</div>
+<p class="small">Left pad bends the cat's back. Right pad twists its front half against its back half, and tucks the front or back paws. <span data-touch="Use one thumb on each pad." data-mouse="Keyboard: W A S D for the left pad, the arrow keys for the right pad, and space to drop." data-both="Use one thumb on each pad, or on a keyboard: W A S D, the arrow keys, and space to drop.">Keyboard: W A S D, the arrow keys, and space to drop.</span> Time is slowed down 12 times.</p>
+
+<section id="reveal" hidden>
+ <p class="big" id="bigLine"></p>
+ <p id="predLine"></p>
+ <div class="nums">
+  <div><b id="nFirst"></b><span id="nFirstL"></span></div>
+  <div><b id="nLoops"></b><span>loops you drew on the Bend pad on the winning drop</span></div>
+  <div><b id="nShare"></b><span>of the turn came from sweeping the bend round</span></div>
+ </div>
+ <p id="styleLine"></p>
+ <div class="again">
+  <button id="halfBtn" type="button">Can you beat it? Drop from half the height</button>
+  <button id="replayBtn" type="button" class="ghost">Play again</button>
+ </div>
+ <div class="sci">
+  <h2>What scientists found</h2>
+  <p>A cat dropped upside down with no spin has zero angular momentum, and nothing in the air can give it any. Yet it lands on its feet. In 1894 Étienne-Jules Marey photographed a falling cat in rapid sequence and showed that the turn happens in mid-air, with nothing to push against. The photographs puzzled the French Academy of Sciences.</p>
+  <p>The answer is shape. Tucking the front paws makes the front half easy to spin while the back half barely turns the other way, and then the cat swaps. Bending at the waist and sweeping the bend around turns the whole body too: in 1969 Kane and Scher showed that this alone flips a model of two linked cylinders. Physicists now call it a geometric phase. A closed loop of shape changes leaves a net turn, which is why circles worked here and back and forth did not.</p>
+  <p>The brain starts it. The balance organs of the inner ear sense which way is down, helped by vision, and the head rights first with the body following. The same physics lets astronauts turn themselves around in weightlessness, and Kane and Scher worked out the limb movements for that too. This game runs the real thing: a model cat made of linked masses whose total angular momentum stays exactly zero.</p>
+  <ol class="refs">
+   <li>Marey EJ (1894). Photographs of a tumbling cat. Nature 51, 80.</li>
+   <li>Kane TR, Scher MP (1969). A dynamical explanation of the falling cat phenomenon. International Journal of Solids and Structures 5, 663.</li>
+   <li>Kane TR, Scher MP (1970). Human self-rotation by means of limb movements. Journal of Biomechanics 3, 39.</li>
+   <li>Montgomery R (1993). Gauge theory of the falling cat. Fields Institute Communications 1, 193.</li>
+  </ol>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const V={add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul:(a,s)=>[a[0]*s,a[1]*s,a[2]*s],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]};
+function rot(v,k,a){if(!a)return v;const c=Math.cos(a),s=Math.sin(a),kv=V.cross(k,v),kd=V.dot(k,v);return [v[0]*c+kv[0]*s+k[0]*kd*(1-c),v[1]*c+kv[1]*s+k[1]*kd*(1-c),v[2]*c+kv[2]*s+k[2]*kd*(1-c)]}
+const lerp3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const TH=75*Math.PI/180,TWM=100*Math.PI/180,XA=[1,0,0];
+function shaper(q){const bm=Math.hypot(q.by,q.bz),th=Math.min(1,bm)*TH;let k=null;if(bm>1e-6)k=V.cross(XA,[0,q.by/bm,q.bz/bm]);
+ return (h,p)=>{let r=rot(p,XA,h*q.tw/2);if(k)r=rot(r,k,h*th/2);return r}}
+function legPaw(h,s,L){return lerp3([h*.08,-.07,s*.03],[h*.15,-.18,s*.07],L)}
+function masses(q){const T=shaper(q),P=[];const put=(h,p,m)=>P.push([T(h,p),m]);
+ for(const h of[1,-1]){for(const x of[.05,.13])for(const [y,z] of[[.045,0],[-.045,0],[0,.045],[0,-.045]])put(h,[h*x,y,z],.15);
+  const L=h>0?q.lf:q.lr;for(const s of[1,-1])put(h,lerp3([h*.13,-.03,s*.035],legPaw(h,s,L),.6),.22)}
+ put(1,[.25,.03,0],.4);put(-1,[-.3,.03,0],.1);return P}
+function comOf(P){let M=0,c=[0,0,0];for(const [p,m] of P){M+=m;c=V.add(c,V.mul(p,m))}return V.mul(c,1/M)}
+function dOmega(q0,q1){const A=masses(q0),B=masses(q1),ca=comOf(A),cb=comOf(B),I=[[0,0,0],[0,0,0],[0,0,0]];let h=[0,0,0];
+ for(let j=0;j<A.length;j++){const m=A[j][1],ra=V.sub(A[j][0],ca),rb=V.sub(B[j][0],cb),r=lerp3(ra,rb,.5),dr=V.sub(rb,ra);h=V.add(h,V.mul(V.cross(r,dr),m));const r2=V.dot(r,r);
+  for(let u=0;u<3;u++)for(let w=0;w<3;w++)I[u][w]+=m*((u===w?r2:0)-r[u]*r[w])}
+ const [[a,b,c],[d,e,f],[g,hh,i]]=I,det=a*(e*i-f*hh)-b*(d*i-f*g)+c*(d*hh-e*g),x=V.mul(h,-1);
+ const inv=[[e*i-f*hh,c*hh-b*i,b*f-c*e],[f*g-d*i,a*i-c*g,c*d-a*f],[d*hh-e*g,b*g-a*hh,a*e-b*d]];return inv.map(r=>(r[0]*x[0]+r[1]*x[1]+r[2]*x[2])/det)}
+const mmul=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+function expm(w){const a=Math.hypot(w[0],w[1],w[2]);if(a<1e-12)return [[1,0,0],[0,1,0],[0,0,1]];const k=V.mul(w,1/a),c=[[1,0,0],[0,1,0],[0,0,1]].map(e=>rot(e,k,a));return [[c[0][0],c[1][0],c[2][0]],[c[0][1],c[1][1],c[2][1]],[c[0][2],c[1][2],c[2][2]]]}
+function ortho(R){let c0=[R[0][0],R[1][0],R[2][0]],c1=[R[0][1],R[1][1],R[2][1]];c0=V.mul(c0,1/Math.hypot(...c0));c1=V.sub(c1,V.mul(c0,V.dot(c0,c1)));c1=V.mul(c1,1/Math.hypot(...c1));const c2=V.cross(c0,c1);return [[c0[0],c1[0],c2[0]],[c0[1],c1[1],c2[1]],[c0[2],c1[2],c2[2]]]}
+const G=9.81,SLOW=12,LANDY=.28,TOPY=1.62;
+const R0=[[1,0,0],[0,-1,0],[0,0,-1]];
+function newSim(y0){return {q:{by:0,bz:0,tw:0,lf:1,lr:1},qt:{by:0,bz:0,tw:0,lf:1,lr:1},R:R0.map(r=>r.slice()),y:y0,vy:0,held:true,rollB:0,rollT:0,twistSum:0,wind:0,lastAng:null,t:0}}
+function targets(s,L,Rp){s.qt.by=-L[1];s.qt.bz=-L[0];s.qt.tw=Rp[0]*TWM;s.qt.lf=1-Math.max(0,-Rp[1]);s.qt.lr=1-Math.max(0,Rp[1])}
+function toward(a,b,m){const d=b-a;return Math.abs(d)<=m?b:a+Math.sign(d)*m}
+function stepSim(s,dt){
+ const q=s.q,t=s.qt;let bx=t.by-q.by,bz=t.bz-q.bz;const bd=Math.hypot(bx,bz),bmax=3.4*dt;if(bd>bmax){bx*=bmax/bd;bz*=bmax/bd}
+ const q1={by:q.by+bx,bz:q.bz+bz,tw:toward(q.tw,t.tw,3.6*dt),lf:toward(q.lf,t.lf,4.5*dt),lr:toward(q.lr,t.lr,4.5*dt)};
+ const ch=Math.max(Math.hypot(bx,bz),Math.abs(q1.tw-q.tw),Math.abs(q1.lf-q.lf),Math.abs(q1.lr-q.lr));
+ const n=Math.max(1,Math.ceil(ch/.025));let cur={...q};
+ for(let i=1;i<=n;i++){const f=i/n,mid={...cur,by:q.by+bx*f,bz:q.bz+bz*f},nx={...mid,tw:q.tw+(q1.tw-q.tw)*f,lf:q.lf+(q1.lf-q.lf)*f,lr:q.lr+(q1.lr-q.lr)*f};
+  if(!s.held){const w1=dOmega(cur,mid),w2=dOmega(mid,nx);s.rollB+=w1[0];s.rollT+=w2[0];s.R=ortho(mmul(mmul(s.R,expm(w1)),expm(w2)))}
+  cur=nx}
+ if(!s.held){s.twistSum+=Math.abs(q1.tw-q.tw);const m=Math.hypot(q1.by,q1.bz);if(m>.3){const a=Math.atan2(q1.bz,q1.by);if(s.lastAng!==null){let d=a-s.lastAng;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;s.wind+=d}s.lastAng=a}else s.lastAng=null;
+  const rdt=dt/SLOW;s.vy-=G*rdt;s.y+=s.vy*rdt;s.t+=dt}
+ s.q=q1;
+}
+function dorsals(s){const T=shaper(s.q);return [1,-1].map(h=>{const d=V.sub(T(h,[h*.1,1,0]),T(h,[h*.1,0,0]));return V.dot([s.R[1][0],s.R[1][1],s.R[1][2]],d)})}
+function turnDeg(s){return Math.acos(Math.max(-1,Math.min(1,-s.R[1][1])))*180/Math.PI}
+
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),cx=cv.getContext('2d'),stage=$('#stage'),over=$('#over'),card=$('#card'),dropBtn=$('#drop');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const YA=-.62,PA=.28,cYA=Math.cos(YA),sYA=Math.sin(YA),cPA=Math.cos(PA),sPA=Math.sin(PA);
+const GIN={body:'#e98b3b',hi:'#f5aa60',dark:'#ad521a',cream:'#f7e0bd',eye:'#c8de58',pupil:'#141210',nose:'#d86c6c',ear:'#eaa0a0'};
+const SEP={body:'#8a6d4c',hi:'#a3866a',dark:'#5a432d',cream:'#c9b290',eye:'#4a3a28',pupil:'#1e170f',nose:'#5a432d',ear:'#a3866a'};
+const HALF=TOPY-LANDY;
+
+let W=400,H=300,S=200,dpr=1,cy0=120,PR=60,now=0,last=0,shake=0;
+let sim=newSim(TOPY),state='held',auto=false,autoT=0,challenge=false,y0=TOPY;
+let rec=[],landAt=0,lastRun=null,winRun=null,history=[],fails=0,handsT=0,squash=0,parts=[],camY=TOPY,pred=null,realRec=null,revealAt=0;
+const pads=[{kx:0,ky:0,tx:0,ty:0,pid:null,trail:[]},{kx:0,ky:0,tx:0,ty:0,pid:null,trail:[]}];
+const keys={};
+
+/* camera and drawing helpers */
+function resize(){
+ const r=stage.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=Math.max(240,r.width);H=Math.max(200,r.height);
+ cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+ S=Math.min(H/1.3,W/1.0);cy0=H*.4;PR=Math.max(50,Math.min(86,Math.min(W,H)*.14));
+ pads[0].cx=PR+16;pads[1].cx=W-PR-16;pads[0].cy=pads[1].cy=H-PR-16;
+}
+const rx=x=>W/2+x*S,ry=y=>cy0-(y-camY)*S;
+function proj(w){const x1=w[0]*cYA+w[2]*sYA,z1=-w[0]*sYA+w[2]*cYA;return [x1,w[1]*cPA-z1*sPA,z1*cPA+w[1]*sPA]}
+function apply(R,p){return [R[0][0]*p[0]+R[0][1]*p[1]+R[0][2]*p[2],R[1][0]*p[0]+R[1][1]*p[1]+R[1][2]*p[2],R[2][0]*p[0]+R[2][1]*p[1]+R[2][2]*p[2]]}
+
+function prims(q){
+ const T=shaper(q),L=[];
+ const sp=(h,p,r,c,hl)=>L.push({k:'s',p:T(h,p),r,c,hl});
+ const ln=(h,a,b,w,c)=>L.push({k:'l',a:T(h,a),b:T(h,b),w,c});
+ const tri=(h,a,b,d,c)=>L.push({k:'t',a:T(h,a),b:T(h,b),d:T(h,d),c});
+ for(const h of[1,-1]){
+  [.015,.06,.105,.15].forEach((x,i)=>sp(h,[h*x,0,0],[.064,.062,.06,h>0?.054:.058][i],'body',1));
+  for(const x of[.045,.095,.14])ln(h,[h*x,.04,-.042],[h*x,.062,0],.017,'dark'),ln(h,[h*x,.062,0],[h*x,.04,.042],.017,'dark');
+  for(const x of[.04,.1])sp(h,[h*x,-.042,0],.034,'cream');
+  const Lg=h>0?q.lf:q.lr;
+  for(const s of[1,-1]){const a=[h*.12,-.025,s*.035],b=legPaw(h,s,Lg);ln(h,a,b,.036,'body');sp(h,b,.023,'cream')}
+ }
+ sp(1,[.19,.015,0],.05,'body',1);
+ sp(1,[.255,.04,0],.07,'body',1);
+ sp(1,[.31,.015,0],.034,'cream');sp(1,[.344,.026,0],.011,'nose');
+ for(const s of[1,-1]){
+  sp(1,[.302,.066,s*.034],.015,'eye');sp(1,[.313,.067,s*.036],.0075,'pupil');
+  tri(1,[.232,.095,s*.02],[.275,.09,s*.062],[.243,.15,s*.056],'body');
+  tri(1,[.241,.1,s*.03],[.266,.097,s*.054],[.245,.138,s*.05],'ear');
+ }
+ const tl=[[-.18,.02,0],[-.25,.03,0],[-.31,.06,0],[-.35,.11,0],[-.365,.17,0]];
+ for(let i=0;i<tl.length-1;i++)ln(-1,tl[i],tl[i+1],.03,i===tl.length-2?'dark':'body');
+ return L;
+}
+function comShape(q){const P=masses(q);let M=0,c=[0,0,0];for(const [p,m] of P){M+=m;c=V.add(c,V.mul(p,m))}return V.mul(c,1/M)}
+function drawCat(q,R,ox,oy,sc,pal){
+ const c=comShape(q),pr=prims(q),pt=p=>proj(apply(R,V.sub(p,c)));
+ const items=pr.map(o=>{if(o.k==='s'){const w=pt(o.p);return {o,z:w[2],a:w}}if(o.k==='l'){const a=pt(o.a),b=pt(o.b);return {o,z:(a[2]+b[2])/2,a,b}}const a=pt(o.a),b=pt(o.b),d=pt(o.d);return {o,z:(a[2]+b[2]+d[2])/3,a,b,d}});
+ items.sort((u,v)=>u.z-v.z);
+ const X=w=>ox+w[0]*sc,Y=w=>oy-w[1]*sc;
+ cx.lineCap='round';cx.lineJoin='round';
+ for(const it of items){const o=it.o,col=pal[o.c];
+  if(o.k==='s'){const r=o.r*sc;cx.fillStyle=col;cx.beginPath();cx.arc(X(it.a),Y(it.a),r,0,7);cx.fill();
+   if(o.hl){cx.fillStyle=pal.hi;cx.beginPath();cx.arc(X(it.a)-r*.3,Y(it.a)-r*.32,r*.5,0,7);cx.fill()}}
+  else if(o.k==='l'){cx.strokeStyle=col;cx.lineWidth=o.w*sc;cx.beginPath();cx.moveTo(X(it.a),Y(it.a));cx.lineTo(X(it.b),Y(it.b));cx.stroke()}
+  else{cx.fillStyle=col;cx.beginPath();cx.moveTo(X(it.a),Y(it.a));cx.lineTo(X(it.b),Y(it.b));cx.lineTo(X(it.d),Y(it.d));cx.closePath();cx.fill()}
+ }
+}
+function txt(t,x,y,size,align,col,weight){cx.font=`${weight||600} ${size}px system-ui,sans-serif`;cx.textAlign=align||'center';cx.lineJoin='round';cx.lineWidth=4;cx.strokeStyle='rgba(10,24,28,.75)';cx.strokeText(t,x,y);cx.fillStyle=col||'#fff';cx.fillText(t,x,y)}
+
+function drawRoom(){
+ cx.fillStyle='#29545a';cx.fillRect(0,0,W,H);
+ cx.fillStyle='rgba(255,255,255,.045)';const st=.12*S,off=((rx(0)%(st*2))+st*2)%(st*2);for(let x=off-st*2;x<W;x+=st*2)cx.fillRect(x,0,st,H);
+ const wx0=rx(.42),wx1=rx(.9),wy0=ry(1.75),wy1=ry(.95);
+ if(wx0<W){cx.fillStyle='#f1ece2';cx.fillRect(wx0-.03*S,wy0-.03*S,wx1-wx0+.06*S,wy1-wy0+.06*S);const g=cx.createLinearGradient(0,wy0,0,wy1);g.addColorStop(0,'#9fcfe0');g.addColorStop(1,'#d9eef2');cx.fillStyle=g;cx.fillRect(wx0,wy0,wx1-wx0,wy1-wy0);cx.fillStyle='#f1ece2';cx.fillRect((wx0+wx1)/2-.012*S,wy0,.024*S,wy1-wy0);cx.fillRect(wx0,(wy0+wy1)/2-.012*S,wx1-wx0,.024*S)}
+ const sx0=rx(-.95),sx1=rx(-.42);
+ if(sx1>0){cx.fillStyle='#4a2f1c';cx.fillRect(sx0,ry(2.4),sx1-sx0,ry(0)-ry(2.4));cx.fillStyle='#3a2414';cx.fillRect(sx0+.03*S,ry(2.4),sx1-sx0-.06*S,ry(0)-ry(2.4));
+  const BK=['#c9483d','#e3b23c','#3f7f6e','#e8e2d0','#6b4fa0','#2f5f8f','#d9822b'];
+  for(let i=0;i<6;i++){const yb=.05+i*.38;let x=-.92,k=i*3;while(x<-.47){const w=.035+((k*37)%5)*.008,h=.22+((k*53)%7)*.015;cx.fillStyle=BK[k%BK.length];cx.fillRect(rx(x),ry(yb+h),w*S,h*S);x+=w+.006;k++}
+   cx.fillStyle='#5b3a22';cx.fillRect(sx0,ry(yb),sx1-sx0,.035*S)}
+ }
+ cx.fillStyle='#e8dfcc';cx.fillRect(0,ry(.1),W,.1*S);
+ cx.fillStyle='#9a6a3c';cx.fillRect(0,ry(0),W,H);
+ cx.strokeStyle='rgba(60,35,15,.35)';cx.lineWidth=1;for(let i=1;i<6;i++){const y=ry(-i*.09);cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+ const sq=squash,cw=.5*(1+sq*.12),ch=.14*(1-sq*.35);
+ cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(rx(0),ry(0),cw*S*1.05,.05*S,0,0,7);cx.fill();
+ cx.fillStyle='#a8323a';roundRect(rx(-cw),ry(ch),cw*2*S,ch*S,.06*S);cx.fill();
+ cx.fillStyle='#c4474e';roundRect(rx(-cw+.04),ry(ch)+.012*S,(cw-.04)*2*S,.035*S,.02*S);cx.fill();
+ cx.fillStyle='#e3b23c';for(const s of[-1,1]){cx.beginPath();cx.arc(rx(s*cw),ry(ch*.5),.025*S,0,7);cx.fill()}
+}
+function roundRect(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function drawHands(){
+ if(handsT>=1)return;const up=handsT*1.2*S,yc=ry(sim.y)-up;
+ for(const s of[-1,1]){const x=rx(0)+s*.15*S;cx.fillStyle='#f0c9a4';cx.beginPath();cx.ellipse(x,yc-.01*S,.042*S,.058*S,s*.3,0,7);cx.fill();
+  cx.fillRect(x-.032*S,yc-.6*S,.064*S,.56*S);cx.fillStyle='#3f6fa0';cx.fillRect(x-.042*S,yc-1.2*S,.084*S,.62*S)}
+}
+function drawPad(i){
+ const p=pads[i],r=PR;cx.fillStyle='rgba(10,24,28,.38)';cx.beginPath();cx.arc(p.cx,p.cy,r,0,7);cx.fill();
+ cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=2;cx.stroke();
+ if(p.trail.length>1){cx.lineWidth=3;cx.lineCap='round';for(let j=1;j<p.trail.length;j++){const a=p.trail[j-1],b=p.trail[j],age=now-b[2];if(age>1.6)continue;cx.strokeStyle=`rgba(255,211,107,${(1-age/1.6)*.9})`;cx.beginPath();cx.moveTo(p.cx+a[0]*r*.78,p.cy+a[1]*r*.78);cx.lineTo(p.cx+b[0]*r*.78,p.cy+b[1]*r*.78);cx.stroke()}}
+ const kr=r*.36;cx.fillStyle=auto?'rgba(255,211,107,.9)':'rgba(255,255,255,.92)';cx.beginPath();cx.arc(p.cx+p.kx*r*.78,p.cy+p.ky*r*.78,kr,0,7);cx.fill();
+ const lab=i?['front paws in','back paws in','twist','twist']:['arch','curl','side','side'];
+ cx.font='600 13px system-ui,sans-serif';cx.fillStyle='rgba(255,255,255,.85)';cx.textAlign='center';
+ cx.fillText(lab[0],p.cx,p.cy-r+16);cx.fillText(lab[1],p.cx,p.cy+r-7);
+ cx.save();cx.translate(p.cx-r+12,p.cy);cx.rotate(-Math.PI/2);cx.fillText(lab[2],0,0);cx.restore();
+ cx.save();cx.translate(p.cx+r-12,p.cy);cx.rotate(Math.PI/2);cx.fillText(lab[3],0,0);cx.restore();
+ txt(i?'Twist and paws':'Bend',p.cx,p.cy-r-9,15);
+}
+
+function drawGame(){
+ const sx=shake*(Math.random()-.5)*14,sy=shake*(Math.random()-.5)*14;
+ cx.save();cx.translate(sx,sy);
+ drawRoom();
+ const ly=ry(0)-.14*S;const near=Math.max(0,1-(sim.y-LANDY)/1.4);
+ cx.fillStyle=`rgba(0,0,0,${.12+.25*near})`;cx.beginPath();cx.ellipse(rx(0),ly+.01*S,(.12+.18*near)*S,.03*S,0,0,7);cx.fill();
+ drawCat(sim.q,sim.R,rx(0),ry(sim.y),S,GIN);
+ drawHands();
+ for(const p of parts){cx.fillStyle=`rgba(255,240,225,${Math.max(0,p.l)})`;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}
+ cx.restore();
+ drawPad(0);drawPad(1);
+ txt(challenge?'Half height':`Drop ${history.length+(state==='held'||state==='fall'?1:0)}`,14,26,15,'left');
+ if(state!=='held')txt(`Turned ${Math.round(turnDeg(sim))}°`,W-14,26,15,'right');
+ if(state==='fall')txt(auto?'Watch the pads':'Slowed down 12 times',W/2,W<560?52:26,15);
+ if(state==='held'&&history.length===0&&!auto)txt('Try the pads, then drop',W/2,72,Math.max(17,Math.min(24,W/26)));
+ if(state==='landed'){const ok=lastRun&&lastRun.ok;txt(ok?'On its feet!':'Oof.',W/2,H*.18,Math.max(26,Math.min(44,W/16)),'center',ok?'#ffe38a':'#ffffff',800)}
+}
+
+function drawReveal(){
+ cx.fillStyle='#efe6d2';cx.fillRect(0,0,W,H);
+ const runs=[[winRun,'Your cat'],[realRec,'A real cat\'s strategy, same physics']];
+ const top=44,gap=24,bh=(H-top-gap-16)/2,n=7,cw=(W-24)/n;
+ const hi=Math.floor((now-revealAt)/.45)%(n+3);
+ txt('Your drop, and a real cat\'s, frame by frame',W/2,28,Math.max(15,Math.min(20,W/34)),'center','#3a2d1f',700);
+ cx.save();
+ runs.forEach(([run,label],k)=>{
+  const y=top+k*(bh+gap);cx.fillStyle='#5a432d';cx.font='600 14px system-ui,sans-serif';cx.textAlign='left';cx.fillText(label,12,y+14);
+  if(!run)return;const fr=run.frames,sc=Math.min(cw/.62,(bh-22)/.62);
+  for(let i=0;i<n;i++){const f=fr[Math.round(i*(fr.length-1)/(n-1))],x0=12+i*cw,y1=y+20;
+   cx.fillStyle=i===hi?'#e2d4b6':'#e8dcc2';cx.fillRect(x0+2,y1,cw-4,bh-22);
+   cx.strokeStyle='#b8a582';cx.lineWidth=1;cx.strokeRect(x0+2.5,y1+.5,cw-5,bh-23);
+   drawCat(f.q,f.R,x0+cw/2,y1+(bh-22)*.55,sc,SEP);
+  }
+ });
+ cx.restore();
+ txt('Your full result is below the game',W/2,H-6,13,'center','#ffffff',600);
+}
+
+/* simulation loop */
+function padTargets(){
+ if(auto){const t=autoT,e=Math.max(0,Math.min(1,(t-.2)/.25,(2.85-t)/.25)),ph=2*Math.PI*(t-.2)/2.3;return [[e*Math.cos(ph),e*Math.sin(ph)],[e*Math.cos(ph+Math.PI/2),e*Math.sin(ph+Math.PI/2)]]}
+ const kp=[[(keys.KeyD?1:0)-(keys.KeyA?1:0),(keys.KeyS?1:0)-(keys.KeyW?1:0)],[(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0)]];
+ return pads.map((p,i)=>{if(p.pid!==null)return [p.tx,p.ty];let [a,b]=kp[i];const m=Math.hypot(a,b);if(m>1){a/=m;b/=m}return [a,b]});
+}
+function update(dt){
+ const tg=padTargets();
+ pads.forEach((p,i)=>{const [a,b]=tg[i],k=p.pid!==null||auto?1:Math.min(1,dt*14);p.kx+=(a-p.kx)*k;p.ky+=(b-p.ky)*k;
+  const lt=p.trail[p.trail.length-1];if(!lt||Math.hypot(lt[0]-p.kx,lt[1]-p.ky)>.03){p.trail.push([p.kx,p.ky,now]);if(p.trail.length>90)p.trail.shift()}});
+ if(state==='held'||state==='fall'){
+  targets(sim,[pads[0].kx,pads[0].ky],[pads[1].kx,pads[1].ky]);stepSim(sim,dt);
+  if(state==='fall'){if(auto)autoT+=dt;handsT=Math.min(1,handsT+dt*2.5);rec.push({q:{...sim.q},R:sim.R.map(r=>r.slice())});if(sim.y<=LANDY){sim.y=LANDY;land()}}
+ }
+ if(state==='landed'){
+  const t=now-landAt;squash=Math.max(0,Math.sin(Math.min(1,t/.35)*Math.PI))*(1-t/1.2);
+  if(lastRun.ok){const d={by:0,bz:0,tw:0,lf:1,lr:1};for(const k in d)sim.q[k]+=(d[k]-sim.q[k])*Math.min(1,dt*6);uprightBlend(dt)}
+  if(t>1.3)afterLand();
+ }
+ parts=parts.filter(p=>(p.l-=dt*1.4)>0);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt}
+ shake=Math.max(0,shake-dt*3);
+ const tCam=Math.max(sim.y,(H*.8-cy0)/S);camY+=(tCam-camY)*Math.min(1,dt*6);
+}
+function uprightBlend(dt){
+ const R=sim.R,x=[R[0][0],R[1][0],R[2][0]];const hx=[x[0],0,x[2]],n=Math.hypot(hx[0],hx[2])||1;const xf=[hx[0]/n,0,hx[2]/n],yf=[0,1,0],zf=V.cross(xf,yf);
+ const T=[[xf[0],yf[0],zf[0]],[xf[1],yf[1],zf[1]],[xf[2],yf[2],zf[2]]],k=Math.min(1,dt*7);
+ for(let i=0;i<3;i++)for(let j=0;j<3;j++)R[i][j]+=(T[i][j]-R[i][j])*k;sim.R=ortho(R);
+}
+function land(){
+ const d=dorsals(sim),ok=d[0]>.55&&d[1]>.55;
+ lastRun={ok,turn:turnDeg(sim),twist:sim.twistSum*180/Math.PI,loops:Math.abs(sim.wind)/(2*Math.PI),rollB:sim.rollB,rollT:sim.rollT,frames:rec,auto,challenge,side:Math.min(d[0],d[1])>-.5};
+ if(!auto){history.push(lastRun);if(!ok)fails++}
+ state='landed';landAt=now;shake=RM?0:1;
+ for(let i=0;i<22;i++)parts.push({x:rx(0)+(Math.random()-.5)*.6*S,y:ry(.12),vx:(Math.random()-.5)*260,vy:-60-Math.random()*160,r:3+Math.random()*5,l:.8+Math.random()*.4});
+}
+
+/* cards and flow */
+function showCard(title,lines,btns,opts){
+ card.replaceChildren();const h=document.createElement('h3');h.textContent=title;card.append(h);
+ for(const l of lines){if(!l)continue;const p=document.createElement('p');p.textContent=l.t||l;if(l.hint)p.className='hint';card.append(p)}
+ const row=document.createElement('div');row.className=opts?'opts':'row';
+ for(const b of btns){const e=document.createElement('button');e.type='button';e.textContent=b[0];if(b[2])e.className='ghost';e.onclick=b[1];row.append(e)}
+ card.append(row);over.hidden=false;const f=row.querySelector('button');f&&f.focus({preventScroll:true});
+}
+const HINTS=[null,null,
+ 'Nothing can push on the cat in mid-air. It can only change its own shape.',
+ 'Hint: back and forth gets you nowhere. Try going round in a circle on a pad.',
+ window.INPUT==='mouse'?'Hint: on the Bend pad, go all the way round, more than once. With the keys that is W, then W and D, then D, then D and S, then S, and on round.':'Hint: on the Bend pad, push your thumb out to the edge and sweep it all the way round, more than once.',
+ 'Hint: sweep round the Bend pad again and again. Circling the Twist and paws pad at the same time helps even more.'];
+function afterLand(){
+ state='result';const r=lastRun;
+ if(r.auto){showCard('That is one way a cat does it.',['Both pads went round in loops. Now you try.'],[['Drop again',resetAttempt],['Skip to the reveal',()=>{winRun=winRun||r;askPrediction()},1]]);return}
+ if(r.ok){
+  if(r.challenge){showCard('Landed from half the height!',[`The whole fall lasted ${(r.frames.length/60/12).toFixed(2)} seconds of real time, and the cat still turned ${Math.round(r.turn)}°.`],[['Again from half the height',()=>{challenge=true;resetAttempt()}],['Back to the full drop',()=>{challenge=false;resetAttempt()},1]]);return}
+  winRun=r;if(!pred){askPrediction();return}
+  showCard('On its feet again.',[`Turned ${Math.round(r.turn)}°.`],[['Drop again',resetAttempt],['See the reveal',()=>reveal(pred),1]]);return;
+ }
+ const where=r.side?'on its side':'on its back';
+ const lines=[`It turned ${Math.round(r.turn)}°. It needed about 180°.`];
+ if(r.twist>90&&r.turn<60)lines.push(`You twisted its halves through ${Math.round(r.twist)}° in all, and still the whole cat barely turned. Every twist one way swings the other half back.`);
+ else if(r.twist<30&&r.loops<.3)lines.push('The cat only turns if you change its shape while it falls.');
+ const h=HINTS[Math.min(fails,HINTS.length-1)];if(h)lines.push({t:h,hint:1});
+ const b=[['Drop again',resetAttempt]];if(fails>=5)b.push(['Show me',()=>{resetAttempt();auto=true;autoT=0;drop()},1]);
+ showCard(`Landed ${where}.`,lines,b);
+}
+function askPrediction(){
+ showCard('Lovely landing. One question first.',['How does a real cat turn over in mid-air?'],[
+  ['It swings its tail round like a propeller',()=>reveal('tail')],
+  ['It gets a spin from whoever drops it',()=>reveal('spin')],
+  ['It twists its front and back halves, tucking its legs',()=>reveal('twist')],
+  ['It cannot. Cats only land well if they start spinning',()=>reveal('myth')]],1);
+}
+const PRED={
+ tail:'You guessed the tail. Cats born without tails still land on their feet, and your cat turned over without its tail doing anything.',
+ spin:'You guessed a spin from the drop. Your cat had exactly zero spin from start to finish, and it still turned over.',
+ twist:'You guessed it. Changing shape so the two halves turn by different amounts is the whole trick.',
+ myth:'You guessed it cannot be done without spin. Your cat had zero spin, and you just did it.'};
+function reveal(choice){
+ pred=choice;over.hidden=true;state='reveal';revealAt=now;const r=winRun,f=history[0];
+ const tot=Math.abs(r.rollB)+Math.abs(r.rollT)||1,share=Math.round(100*Math.abs(r.rollB)/tot);
+ $('#bigLine').textContent=r.auto?'That is how a cat turns over with zero spin, and nothing to push against.':'You just turned a falling cat over with zero spin and nothing to push against. That looks impossible, and it is exactly what real cats do.';
+ $('#predLine').textContent=PRED[choice];
+ if(f){$('#nFirst').textContent=`${Math.round(f.twist)}° → ${Math.round(f.turn)}°`;$('#nFirstL').textContent='your first drop: how far you twisted, and how far the cat actually turned'}
+ else{$('#nFirst').textContent='0';$('#nFirstL').textContent='drops of your own so far'}
+ $('#nLoops').textContent=r.loops.toFixed(1);$('#nShare').textContent=share+'%';
+ $('#styleLine').textContent=share>=70?'Most of your turn came from sweeping the bend round in a circle. That is the bend and twist move Kane and Scher used to explain the falling cat in 1969.':share<=30?'Most of your turn came from tucking one pair of paws while twisting, then the other. That is the tuck and turn move seen in Marey\'s 1894 photographs.':'You mixed both moves: sweeping the bend round, and tucking and twisting. Real cats combine them too.';
+ $('#reveal').hidden=false;
+}
+function resetAttempt(){
+ over.hidden=true;auto=false;y0=challenge?LANDY+HALF/2:TOPY;sim=newSim(y0);rec=[];handsT=0;squash=0;camY=y0;state='held';dropBtn.hidden=false;
+ pads.forEach(p=>{p.trail=[]});
+}
+function drop(){if(state!=='held')return;sim.held=false;state='fall';dropBtn.hidden=true;handsT=0;cv.focus({preventScroll:true})}
+
+/* input */
+function padAt(x,y){for(let i=0;i<2;i++){const p=pads[i];if(Math.hypot(x-p.cx,y-p.cy)<PR*1.45&&p.pid===null)return i}return -1}
+function setPad(p,x,y){let a=(x-p.cx)/(PR*.78),b=(y-p.cy)/(PR*.78);const m=Math.hypot(a,b);if(m>1){a/=m;b/=m}p.tx=a;p.ty=b}
+const loc=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus({preventScroll:true});if(auto||state==='reveal')return;const [x,y]=loc(e),i=padAt(x,y);if(i<0)return;const p=pads[i];p.pid=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}setPad(p,x,y)});
+cv.addEventListener('pointermove',e=>{for(const p of pads)if(p.pid===e.pointerId){const [x,y]=loc(e);setPad(p,x,y)}});
+const up=e=>{for(const p of pads)if(p.pid===e.pointerId){p.pid=null;p.tx=0;p.ty=0}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+const KEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+/* keys work wherever focus is, except on buttons and links, so laptop players need not click the game first */
+const skipKey=e=>(state!=='held'&&state!=='fall')||!over.hidden||!!(e.target&&e.target.closest&&e.target.closest('button,a,input,textarea,select'));
+addEventListener('keydown',e=>{if(skipKey(e))return;if(KEYS.includes(e.code)){keys[e.code]=1;e.preventDefault()}else if(e.code==='Space'){e.preventDefault();if(!e.repeat)drop()}});
+addEventListener('keyup',e=>{if(KEYS.includes(e.code))keys[e.code]=0});
+addEventListener('blur',()=>{for(const k of KEYS)keys[k]=0});
+dropBtn.addEventListener('click',drop);
+$('#halfBtn').addEventListener('click',()=>{challenge=true;$('#reveal').hidden=true;resetAttempt();stage.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})});
+$('#replayBtn').addEventListener('click',()=>{challenge=false;$('#reveal').hidden=true;resetAttempt();stage.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})});
+
+/* the real cat strategy, simulated once with the same physics */
+function makeReal(){const s=newSim(TOPY),fr=[];s.held=false;let t=0;while(s.y>LANDY&&t<20){const e=Math.max(0,Math.min(1,(t-.2)/.25,(2.85-t)/.25)),ph=2*Math.PI*(t-.2)/2.3;targets(s,[e*Math.cos(ph),e*Math.sin(ph)],[e*Math.cos(ph+Math.PI/2),e*Math.sin(ph+Math.PI/2)]);stepSim(s,1/60);fr.push({q:{...s.q},R:s.R.map(r=>r.slice())});t+=1/60}return {frames:fr}}
+
+function loop(ts){const dt=Math.min(.05,last?(ts-last)/1000:0);last=ts;now=ts/1000;update(dt);cx.setTransform(dpr,0,0,dpr,0,0);if(state==='reveal')drawReveal();else drawGame();requestAnimationFrame(loop)}
+const ro=new ResizeObserver(resize);ro.observe(stage);
+function boot(d){d=d||{};if(typeof d.fails==='number')fails=d.fails;resize();realRec=makeReal();resetAttempt();requestAnimationFrame(loop)}
+boot({});
+}
+</script>
+</body>
+</html>
