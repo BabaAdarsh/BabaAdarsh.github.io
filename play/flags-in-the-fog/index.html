@@ -125,7 +125,11 @@ function rnd(a,b){return a+Math.random()*(b-a)}
 /* ---------- layout ---------- */
 function resize(){
   var w=Math.min(520,Math.floor(wrap.clientWidth||420));
-  var avail=Math.max(480,(window.innerHeight||800)-16);
+  // where there is room, fit the whole canvas, control pad included, below where it
+  // starts on the page, so a laptop shows the pad without scrolling; small screens keep
+  // the old size and scroll to the game when it starts
+  var vh=window.innerHeight||800,top=0;try{top=wrap.getBoundingClientRect().top+(window.pageYOffset||0);}catch(e){}
+  var fit=vh-top-12,avail=fit>=480?fit:Math.max(480,vh-16);
   W=w;H=Math.round(Math.min(W*1.55,avail));AH=Math.round(H*0.76);U=W/420;
   var d=window.devicePixelRatio||1;
   cv.width=Math.round(W*d);cv.height=Math.round(H*d);
