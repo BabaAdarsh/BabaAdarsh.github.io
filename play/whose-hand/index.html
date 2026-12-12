@@ -240,7 +240,7 @@ function resize() {
 /* ---------- game state ---------- */
 const MAIN_N = 51, AFTER_N = 6, TOL = 13;
 const GAIN = () => (mode === 'touch' ? 1.9 : 1.25) * U;
-let phase = 'intro', paused = false, lockWanted = false;
+let phase = 'intro', paused = false, lockWanted = false, pausedAt = 0;
 let block = null, rs = 'idle', reach = null, tState = 0, retFrom = null;
 let targets = [], score = 0, streak = 0, sign = 1, chalSign = 1, chalOnset = 5, answerFeel = '';
 let recMain = [], recAfter = [], recChal = [], revStart = 0, chalResult = null;
@@ -474,6 +474,7 @@ document.addEventListener('pointermove', e => {
 });
 document.addEventListener('pointerlockchange', () => {
   if (!document.pointerLockElement && lockWanted && (phase === 'main' || phase === 'after' || phase === 'chal')) {
+    if (!paused) pausedAt = now;
     paused = true; document.body.classList.remove('hide');
     panel.innerHTML = '<p class="big">Paused</p><div class="row"><button data-act="resume">Keep flying</button></div>';
   }
@@ -494,6 +495,11 @@ panel.addEventListener('click', e => {
   else if (act === 'chal') begin('chal');
   else if (act === 'restart') restart();
   else if (act === 'resume') {
+    /* shift the running timers by the pause, so a pause never counts as a miss or as slow flying */
+    const gap = now - pausedAt;
+    tState += gap;
+    if (reach) { reach.tSpawn += gap; if (reach.tFly) reach.tFly += gap; if (reach.tEnd) reach.tEnd += gap; }
+    if (retFrom) retFrom.t += gap;
     paused = false;
     try { const p = wrap.requestPointerLock(); if (p && p.catch) p.catch(() => { lockWanted = false; }); } catch (_) {}
     document.body.classList.add('hide');
