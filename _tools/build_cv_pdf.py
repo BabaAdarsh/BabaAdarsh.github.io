@@ -23,12 +23,12 @@ S = dict(
 
 def inline(x):
     x = re.sub(r'\s*<a href="https://doi\.org/[^"]*">doi</a>', "", x)          # doi links are in the web version
-    x = re.sub(r"<a [^>]*>(.*?)</a>", r"\1", x, flags=re.S)
+    x = re.sub(r'<a href="([^"]*)"[^>]*>(.*?)</a>', r'<a href="\1" color="#0e6e6b">\2</a>', x, flags=re.S)  # keep links clickable
     x = re.sub(r'<span class="venue">(.*?)</span>', r"<i>\1</i>", x)
     x = re.sub(r'<span class="me">(.*?)</span>', r"\1", x)
     x = x.replace("<strong>", "<b>").replace("</strong>", "</b>")
-    x = re.sub(r"<(?!/?(b|i|br)\b)[^>]+>", "", x)                              # drop other tags
-    x = re.sub(r"(?<![\w.])(\d{3,5})-(\d{2,5})(?!\w|\.\d)", r"\1 to \2", x)     # numeric ranges, as in the earlier PDF
+    x = re.sub(r"<(?!/?(b|i|br|a)\b)[^>]+>", "", x)                            # drop other tags
+    x = re.sub(r"(?<![\w./-])(\d{3,5})-(\d{2,5})(?!\w|\.\d|-)", r"\1 to \2", x)     # numeric ranges, as in the earlier PDF
     x = re.sub(r"\s+", " ", x).strip()
     return x.replace("<br>", "<br/>")
 
