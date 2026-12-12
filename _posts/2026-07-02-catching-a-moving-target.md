@@ -5,7 +5,6 @@ tags: [feedback control, motor cortex, mind in motion]
 published: true
 ---
 
-
 <div class="series-note">
 <b>Mind in Motion</b>, post three. We have looked at how movement is generated and how it is prepared. But a plan made before you move meets a world that refuses to hold still. This post is about what happens after you have already started, when the target moves.
 </div>
@@ -33,7 +32,7 @@ The influential framework here is optimal feedback control (Todorov and Jordan, 
 You can see the logic in a simple simulation of a feedback controller reaching to a target that jumps mid-movement, exactly the glass-of-water experiment that has been done many times in the lab (for example, Day and Lyon, 2000).
 
 <figure>
-<img src="/assets/img/blog/feedback.png" alt="A feedback-controlled reach correcting to a target that jumps mid-movement" width="1400" height="616" loading="lazy" decoding="async">
+<img src="/assets/img/blog/feedback.png" alt="A feedback-controlled reach correcting to a target that jumps mid-movement">
 <figcaption>Left: a reach to a target that jumps sideways partway through. The controller does not stop and restart; it curves smoothly onto the new target. Right: the hand-speed profile gains a second, smaller peak, the corrective submovement, time-locked to the jump. Simulated with a simple feedback controller; the same signatures appear in human reaching.</figcaption>
 </figure>
 

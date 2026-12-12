@@ -5,7 +5,6 @@ tags: [proprioception, state estimation, mind in motion]
 published: true
 ---
 
-
 <div class="series-note">
 <b>Mind in Motion</b>, post four. Every fast correction we discussed last time depends on one thing: the brain knowing where the limb actually is. That knowledge does not come for free. This post is about proprioception, the quiet sense that makes movement possible.
 </div>
@@ -27,7 +26,7 @@ Here is the twist that makes proprioception a computational story and not just a
 So it does something cleverer. It predicts. Using an internal model of the body, the brain forecasts where the limb should be given the commands it just sent, and then combines that prediction with the delayed, noisy sensory signal to form a best estimate of the body's current state. Wolpert, Ghahramani and Jordan demonstrated this directly: people's estimate of their hand position behaves exactly as this kind of prediction-plus-correction scheme predicts, not as raw sensing would (Wolpert, Ghahramani and Jordan, 1995).
 
 <figure>
-<img src="/assets/img/blog/state_estimation.png" alt="Combining a noisy sensory signal with a prediction to estimate limb state" width="1260" height="588" loading="lazy" decoding="async">
+<img src="/assets/img/blog/state_estimation.png" alt="Combining a noisy sensory signal with a prediction to estimate limb state">
 <figcaption>The brain's estimate of the limb (teal) is not the raw sensory signal (gray dots), which is noisy and delayed, nor pure prediction. It is the two fused together, tracking the true state (gold) more accurately and smoothly than the senses alone. Simulated as a Kalman-style estimator, the standard model of how prediction and feedback are combined.</figcaption>
 </figure>
 
