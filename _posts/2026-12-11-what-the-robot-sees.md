@@ -60,7 +60,7 @@ If you are a student starting in a lab, or a patient invited to take part in a s
 Above all, the robot is not judging you. It is doing something closer to listening very carefully. Every reach is a small window onto how your brain plans, senses, corrects and learns, and many of the ideas in this series, from fast feedback to learning at two speeds, were worked out one reach at a time in machines like this.
 
 <div class="series-note">
-That is the newest post in <b>Mind in Motion</b>. More are on the way, from how we grasp and manipulate objects to what movement reveals about the brain in disease. Subscribe via <a href="/feed.xml">RSS</a>.
+Next in <b>Mind in Motion</b>: how your fingers hold things without dropping them, and why your grip seems to know what is coming. Subscribe via <a href="/feed.xml">RSS</a>.
 </div>
 
 ## References
