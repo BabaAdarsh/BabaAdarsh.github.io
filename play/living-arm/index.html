@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The living arm</title>
+<meta name="description" content="A model human arm reaches for your pointer, run by an optimal feedback controller that only knows the hand through delayed, noisy senses and its own prediction. Made for the movement neuroscience pages of Adarsh Kumar.">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#ececec);--mut:light-dark(#5e5e5e,#a8a8a8);--line:light-dark(#d9d9d9,#3a3a3a);--soft:light-dark(#f4f4f4,#1c1c1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(30px,4.5vw,44px);line-height:1.05;margin:4px 0 6px;font-weight:700;letter-spacing:-0.01em}
+.back{display:inline-block;font-size:14px;color:inherit;margin:0 0 10px}
+.lede{color:var(--mut);margin:0 0 14px;max-width:68ch}
+#stage{position:relative;width:100%;height:min(64vh,620px);min-height:380px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}
+#cv{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:12px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center;flex:1 1 200px;max-width:300px}
+.sl label{font-size:14px;color:var(--mut);grid-column:1/3;display:flex;justify-content:space-between}
+.sl label b{font-weight:600;color:var(--ink)}
+input[type=range]{grid-column:1/3;width:100%;height:44px;accent-color:var(--ink);margin:0}
+#cap{margin:16px 0 0;padding:14px 16px;background:var(--soft);border-radius:6px;max-width:80ch}
+#cap h2{font-size:15px;margin:0 0 4px;color:var(--mut);font-weight:600}
+#cap p{margin:0;font-size:17px}
+section.how{margin-top:34px;max-width:72ch}
+section.how h2{font-size:22px;margin:0 0 8px}
+section.how p{margin:0 0 12px}
+section.how dl{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:6px 16px;margin:8px 0 0;font-size:15px}
+section.how dt{color:var(--mut)}section.how dd{margin:0}
+@media(max-width:600px){.sl{max-width:none}section.how dl{grid-template-columns:minmax(0,1fr)}section.how dd{margin-bottom:6px}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="/play/">All games</a>
+<h1>The living arm</h1>
+<p class="lede">Move your cursor, or drag a finger, and this arm will reach for it. Click the figure or use the push button to shove it. Its controller never sees the hand directly. It only has old, noisy signals and its own prediction.</p>
+
+<div id="stage"><canvas id="cv" aria-label="Simulated arm seen from above, reaching for the pointer"></canvas></div>
+
+<div class="bar">
+  <div class="btns">
+    <button id="push" class="main" type="button">Push the arm</button>
+    <button id="cut" type="button" aria-pressed="false">Cut the senses</button>
+    <button id="view" type="button" aria-pressed="false">Brain's view only</button>
+  </div>
+  <div class="sl"><label for="delay">Sensory delay <b id="delayv">100 ms</b></label><input id="delay" type="range" min="0" max="250" step="10" value="100"></div>
+  <div class="sl"><label for="noise">Sensory noise <b id="noisev">normal</b></label><input id="noise" type="range" min="0" max="4" step="1" value="2"></div>
+  <div class="sl"><label for="brace">Brace the muscles <b id="bracev">relaxed</b></label><input id="brace" type="range" min="0" max="100" step="5" value="0"></div>
+</div>
+
+<div id="cap" aria-live="polite"><h2 id="caph">What you are looking at</h2><p id="capt">Black is the arm. The grey ring is what the senses report, about 100 ms late. The blue cloud is where the brain believes the hand is right now. Move quickly and watch: the senses trail behind, but the belief keeps up, because the brain predicts.</p></div>
+
+<section class="how">
+<h2>How it works</h2>
+<p>The arm is a two joint model of a human arm moving in the horizontal plane, as it would on a Kinarm robot. It is controlled the way we think the brain controls movement: an optimal feedback controller that acts on an estimate of the arm's state rather than on the arm itself.</p>
+<p>That estimate comes from a Kalman filter. Every 10 ms it takes an efference copy of the motor command, runs it through an internal model of the arm to predict where the hand has gone, and then corrects the prediction with proprioceptive signals that arrive late and carry noise. The blue cloud is the uncertainty of that estimate. The controller itself is a linear quadratic regulator, recomputed as the arm changes posture, that trades off accuracy against effort.</p>
+<p>A push is something the internal model cannot predict. Until the delayed signal arrives, the brain simply does not know it happened, which is why the slow motion replay shows the cloud standing still while the real hand is already moving. Bracing changes this. Co-contraction makes the arm stiff before any signal arrives, so it resists a push instantly, but it costs effort and adds motor noise.</p>
+<dl>
+<dt>Arm</dt><dd>Upper arm 30 cm, forearm 33 cm, realistic inertia and joint viscosity</dd>
+<dt>Muscles</dt><dd>Torque builds up with a 50 ms time constant; motor noise grows with the size of the command</dd>
+<dt>Senses</dt><dd>Joint angles and velocities, delayed and noisy; the target is seen with the same delay</dd>
+<dt>Internal model</dt><dd>Good but not perfect: it misjudges the arm's inertia by 6 percent</dd>
+<dt>Bracing</dt><dd>Adds joint stiffness and damping around the current posture, and extra motor noise</dd>
+</dl>
+</section>
+</main>
+
+<script>
+// CORE START
+const Arm = (() => {
+  const L1 = 0.30, L2 = 0.33, M2 = 1.0, S2 = 0.16, I1 = 0.025, I2 = 0.045;
+  const A1 = I1 + I2 + M2 * L1 * L1, A2 = M2 * L1 * S2, A3 = I2;
+  const BV = [[0.05, 0.025], [0.025, 0.05]];
+  const KX = [[14, 3.5], [3.5, 11]], BX = [[0.7, 0.18], [0.18, 0.55]];
+  const TM = 0.05, TR = 0.30, DT = 0.01, SUB = 4, UMAX = 15, RING = 256;
+  const Q2MIN = 0.12, Q2MAX = 2.75;
+  const SDN = 0.15;
+  const WP = 1, WV = 0.04, WT = 1e-4, RR = 1e-4;
+  const SQ = 0.03, SV = 0.25, SA = 3.0;
+  const NOISE = [0.15, 0.5, 1, 1.8, 3];
+
+  const zeros = (r, c) => Array.from({ length: r }, () => new Array(c).fill(0));
+  const eye = n => { const m = zeros(n, n); for (let i = 0; i < n; i++) m[i][i] = 1; return m; };
+  const mm = (A, B) => { const r = A.length, c = B[0].length, k = B.length, o = zeros(r, c); for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) { let s = 0; for (let t = 0; t < k; t++) s += A[i][t] * B[t][j]; o[i][j] = s; } return o; };
+  const tr = A => A[0].map((_, j) => A.map(r => r[j]));
+  const add = (A, B) => A.map((r, i) => r.map((v, j) => v + B[i][j]));
+  const sub = (A, B) => A.map((r, i) => r.map((v, j) => v - B[i][j]));
+  const mv = (A, v) => A.map(r => r.reduce((s, a, j) => s + a * v[j], 0));
+  function inv(A) {
+    const n = A.length, M = A.map((r, i) => [...r, ...eye(n)[i]]);
+    for (let c = 0; c < n; c++) {
+      let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      [M[c], M[p]] = [M[p], M[c]];
+      const d = M[c][c] || 1e-12;
+      for (let j = 0; j < 2 * n; j++) M[c][j] /= d;
+      for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c]; if (f) for (let j = 0; j < 2 * n; j++) M[r][j] -= f * M[c][j]; }
+    }
+    return M.map(r => r.slice(n));
+  }
+  let spare = null;
+  function randn() {
+    if (spare !== null) { const s = spare; spare = null; return s; }
+    let u = 0, v = 0; while (u === 0) u = Math.random(); v = Math.random();
+    const r = Math.sqrt(-2 * Math.log(u)); spare = r * Math.sin(2 * Math.PI * v); return r * Math.cos(2 * Math.PI * v);
+  }
+
+  const hand = q => [L1 * Math.cos(q[0]) + L2 * Math.cos(q[0] + q[1]), L1 * Math.sin(q[0]) + L2 * Math.sin(q[0] + q[1])];
+  const elbow = q => [L1 * Math.cos(q[0]), L1 * Math.sin(q[0])];
+  const jac = q => { const s1 = Math.sin(q[0]), c1 = Math.cos(q[0]), s12 = Math.sin(q[0] + q[1]), c12 = Math.cos(q[0] + q[1]); return [[-L1 * s1 - L2 * s12, -L2 * s12], [L1 * c1 + L2 * c12, L2 * c12]]; };
+  function ik(p) {
+    let x = p[0], y = p[1], r = Math.hypot(x, y);
+    const rmin = Math.sqrt(L1 * L1 + L2 * L2 + 2 * L1 * L2 * Math.cos(Q2MAX - 0.05)), rmax = Math.sqrt(L1 * L1 + L2 * L2 + 2 * L1 * L2 * Math.cos(Q2MIN + 0.05));
+    if (r < 1e-6) { x = 0; y = rmin; r = rmin; }
+    const rc = Math.min(rmax, Math.max(rmin, r)); x *= rc / r; y *= rc / r;
+    const q2 = Math.acos(Math.max(-1, Math.min(1, (rc * rc - L1 * L1 - L2 * L2) / (2 * L1 * L2))));
+    const q1 = Math.atan2(y, x) - Math.atan2(L2 * Math.sin(q2), L1 + L2 * Math.cos(q2));
+    return [q1, q2];
+  }
+
+  function deriv(x, u, F, ks, b) {
+    const q1 = x[0], q2 = x[1], d1 = x[2], d2 = x[3], c2 = Math.cos(q2), s2 = Math.sin(q2);
+    const m11 = ks * (A1 + 2 * A2 * c2), m12 = ks * (A3 + A2 * c2), m22 = ks * A3, h = ks * A2 * s2;
+    const e1 = q1 - x[6], e2 = q2 - x[7];
+    let t1 = x[4] + h * d2 * (2 * d1 + d2) - (BV[0][0] + b * BX[0][0]) * d1 - (BV[0][1] + b * BX[0][1]) * d2 - b * (KX[0][0] * e1 + KX[0][1] * e2);
+    let t2 = x[5] - h * d1 * d1 - (BV[1][0] + b * BX[1][0]) * d1 - (BV[1][1] + b * BX[1][1]) * d2 - b * (KX[1][0] * e1 + KX[1][1] * e2);
+    if (q2 < Q2MIN) t2 += 60 * (Q2MIN - q2) - 1.5 * Math.min(0, d2);
+    if (q2 > Q2MAX) t2 -= 60 * (q2 - Q2MAX) + 1.5 * Math.max(0, d2);
+    if (F) { const J = jac([q1, q2]); t1 += J[0][0] * F[0] + J[1][0] * F[1]; t2 += J[0][1] * F[0] + J[1][1] * F[1]; }
+    const det = m11 * m22 - m12 * m12;
+    return [d1, d2, (m22 * t1 - m12 * t2) / det, (-m12 * t1 + m11 * t2) / det, (u[0] - x[4]) / TM, (u[1] - x[5]) / TM, (q1 - x[6]) / TR, (q2 - x[7]) / TR];
+  }
+  function integ(x, u, F, ks, b) {
+    const h = DT / SUB; let y = x.slice();
+    for (let s = 0; s < SUB; s++) {
+      const k1 = deriv(y, u, F, ks, b), m = y.map((v, i) => v + 0.5 * h * k1[i]), k2 = deriv(m, u, F, ks, b);
+      y = y.map((v, i) => v + h * k2[i]);
+    }
+    return y;
+  }
+
+  function linear(q, ks, b) {
+    const c2 = Math.cos(q[1]);
+    const Mi = inv([[ks * (A1 + 2 * A2 * c2), ks * (A3 + A2 * c2)], [ks * (A3 + A2 * c2), ks * A3]]);
+    const K = KX.map(r => r.map(v => v * b)), B = BV.map((r, i) => r.map((v, j) => v + b * BX[i][j]));
+    const MK = mm(Mi, K), MB = mm(Mi, B);
+    const Ac = zeros(8, 8), Bc = zeros(8, 2);
+    Ac[0][2] = 1; Ac[1][3] = 1;
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      Ac[2 + i][j] = -MK[i][j]; Ac[2 + i][2 + j] = -MB[i][j]; Ac[2 + i][4 + j] = Mi[i][j]; Ac[2 + i][6 + j] = MK[i][j];
+    }
+    for (let i = 0; i < 2; i++) { Ac[4 + i][4 + i] = -1 / TM; Bc[4 + i][i] = 1 / TM; Ac[6 + i][i] = 1 / TR; Ac[6 + i][6 + i] = -1 / TR; }
+    const Ah = Ac.map(r => r.map(v => v * DT)), Ah2 = mm(Ah, Ah), Ah3 = mm(Ah2, Ah);
+    const A = add(add(eye(8), Ah), add(Ah2.map(r => r.map(v => v / 2)), Ah3.map(r => r.map(v => v / 6))));
+    const G = add(eye(8).map(r => r.map(v => v * DT)), add(Ah.map(r => r.map(v => v * DT / 2)), Ah2.map(r => r.map(v => v * DT / 6))));
+    return { A, B: mm(G, Bc) };
+  }
+  function cost(q) {
+    const J = jac(q), JJ = mm(tr(J), J), Q = zeros(8, 8);
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { Q[i][j] = WP * JJ[i][j] + (i === j ? 0.002 : 0); Q[2 + i][2 + j] = WV * JJ[i][j]; }
+    Q[4][4] = Q[5][5] = WT;
+    return Q;
+  }
+
+  function create() {
+    const q0 = ik([0.05, 0.42]);
+    const x0 = [q0[0], q0[1], 0, 0, 0, 0, q0[0], q0[1]];
+    const S = {
+      x: x0.slice(), xl: x0.slice(), xh: x0.slice(), k: 0, m: 0,
+      P: eye(8).map(r => r.map(v => v * 1e-6)), Pf: eye(8).map(r => r.map(v => v * 1e-6)),
+      V: null, L: zeros(2, 8), lin: null,
+      delay: 10, noise: 2, brace: 0, senses: true, ks: 1.06,
+      u: [0, 0], ubuf: new Array(RING), ybuf: new Array(RING), tbuf: new Array(RING), Fext: null, sens: hand(q0), tgtSeen: hand(q0)
+    };
+    for (let i = 0; i < RING; i++) { S.ubuf[i] = [0, 0]; S.ybuf[i] = [q0[0], q0[1], 0, 0]; S.tbuf[i] = hand(q0); }
+    S.V = cost(q0);
+    relin(S, 600);
+    return S;
+  }
+  function relin(S, iters) {
+    const q = [S.xh[0], S.xh[1]];
+    S.lin = linear(q, S.ks, S.brace);
+    const { A, B } = S.lin, Q = cost(q), R = eye(2).map(r => r.map(v => v * RR));
+    const At = tr(A), Bt = tr(B);
+    let V = S.V;
+    for (let it = 0; it < iters; it++) {
+      const VA = mm(V, A), VB = mm(V, B);
+      const Lg = mm(inv(add(R, mm(Bt, VB))), mm(Bt, VA));
+      V = add(Q, sub(mm(At, VA), mm(mm(At, VB), Lg)));
+      S.L = Lg;
+    }
+    S.V = V;
+  }
+  function procNoise(S, u) {
+    const Q = zeros(8, 8), sa = (SA * DT) ** 2, base = 0.03 + 0.25 * S.brace;
+    Q[0][0] = Q[1][1] = 1e-10; Q[2][2] = Q[3][3] = sa; Q[6][6] = Q[7][7] = 1e-10;
+    for (let i = 0; i < 2; i++) Q[4 + i][4 + i] = ((DT / TM) ** 2) * ((SDN * u[i]) ** 2 + base * base);
+    return Q;
+  }
+  function measR(S) {
+    const n = NOISE[S.noise] * NOISE[S.noise];
+    return [[SQ * SQ * n, 0, 0, 0], [0, SQ * SQ * n, 0, 0], [0, 0, SV * SV * n, 0], [0, 0, 0, SV * SV * n]];
+  }
+
+  function step(S, target) {
+    const k = S.k, d = S.delay;
+    S.tbuf[k % RING] = target.slice();
+    const tSeen = S.tbuf[Math.max(0, k - d) % RING];
+    S.tgtSeen = tSeen;
+    const qs = ik(tSeen), xs = [qs[0], qs[1], 0, 0, 0, 0, qs[0], qs[1]];
+    const e = S.xh.map((v, i) => v - xs[i]);
+    let u = mv(S.L, e).map(v => -v);
+    u = u.map(v => Math.max(-UMAX, Math.min(UMAX, v)));
+    S.u = u; S.ubuf[k % RING] = u.slice();
+    const w = u.map(v => v + SDN * Math.abs(v) * randn() + (0.03 + 0.25 * S.brace) * randn());
+    S.x = integ(S.x, w, S.Fext, 1, S.brace);
+    const n = NOISE[S.noise];
+    const y = [S.x[0] + SQ * n * randn(), S.x[1] + SQ * n * randn(), S.x[2] + SV * n * randn(), S.x[3] + SV * n * randn()];
+    S.ybuf[(k + 1) % RING] = y;
+    S.k = k + 1;
+
+    const A = S.lin.A, At = tr(A), Rm = measR(S);
+    const mNew = S.k - d;
+    while (S.m < mNew) {
+      const uu = S.ubuf[S.m % RING];
+      S.xl = integ(S.xl, uu, null, S.ks, S.brace);
+      S.P = add(mm(mm(A, S.P), At), procNoise(S, uu));
+      S.m++;
+      if (S.senses) {
+        const yy = S.ybuf[S.m % RING];
+        const PHt = S.P.map(r => r.slice(0, 4)), Sm = add(S.P.slice(0, 4).map(r => r.slice(0, 4)), Rm);
+        const Kg = mm(PHt, inv(Sm));
+        const innov = [yy[0] - S.xl[0], yy[1] - S.xl[1], yy[2] - S.xl[2], yy[3] - S.xl[3]];
+        const dx = mv(Kg, innov);
+        S.xl = S.xl.map((v, i) => v + dx[i]);
+        const KH = Kg.map(r => [...r, 0, 0, 0, 0]);
+        S.P = mm(sub(eye(8), KH), S.P);
+        S.P = S.P.map((r, i) => r.map((v, j) => 0.5 * (v + S.P[j][i])));
+      }
+    }
+    const trq = S.P[0][0] + S.P[1][1];
+    if (trq > 0.08) S.P = S.P.map(r => r.map(v => v * 0.08 / trq));
+    let xh = S.xl.slice(), Pf = S.P;
+    for (let j = S.m; j < S.k; j++) {
+      const uu = S.ubuf[j % RING];
+      xh = integ(xh, uu, null, S.ks, S.brace);
+      Pf = add(mm(mm(A, Pf), At), procNoise(S, uu));
+    }
+    S.xh = xh; S.Pf = Pf;
+    const ys = S.ybuf[S.m % RING];
+    S.sens = hand([ys[0], ys[1]]);
+  }
+
+  function setDelay(S, steps) { S.delay = Math.max(0, Math.min(RING - 40, steps)); }
+  function handCov(S) {
+    const J = jac([S.xh[0], S.xh[1]]), Pq = [[S.Pf[0][0], S.Pf[0][1]], [S.Pf[1][0], S.Pf[1][1]]];
+    return mm(mm(J, Pq), tr(J));
+  }
+  function effMass(q, d) {
+    const c2 = Math.cos(q[1]), Mi = inv([[A1 + 2 * A2 * c2, A3 + A2 * c2], [A3 + A2 * c2, A3]]), J = jac(q);
+    const G = mm(mm(J, Mi), tr(J)), v = mv(G, d);
+    return 1 / (d[0] * v[0] + d[1] * v[1]);
+  }
+  return { create, step, relin, setDelay, hand, elbow, jac, ik, handCov, effMass, DT, L1, L2 };
+})();
+// CORE END
+</script>
+
+<script>
+{
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), stage = document.getElementById('stage');
+const $ = id => document.getElementById(id);
+const S = Arm.create();
+const DT = Arm.DT;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let W = 0, H = 0, dpr = 1, sc = 400, ox = 0, oy = 0;
+function resize() {
+  const r = stage.getBoundingClientRect();
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = r.width; H = r.height;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  sc = Math.min(W / 1.15, (H - 30) / 0.74);
+  ox = W / 2 + 0.03 * sc; oy = H - 0.06 * sc - 8;
+}
+const ro = new ResizeObserver(resize); ro.observe(stage);
+resize();
+const px = p => [ox + p[0] * sc, oy - p[1] * sc];
+const toM = (x, y) => [(x - ox) / sc, (oy - y) / sc];
+
+function dark() {
+  const t = document.documentElement.dataset.theme;
+  return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+}
+let C = {};
+function palette() {
+  const d = dark();
+  C = d ? { bg: '#121212', ink: '#ececec', mut: '#9a9a9a', faint: 'rgba(255,255,255,0.07)', blue: '#6fa3e8', blueA: 'rgba(111,163,232,', red: '#ef6b62', grey: '#8a8a8a', limb: '#e6e6e6', limb2: '#bdbdbd' }
+        : { bg: '#ffffff', ink: '#111111', mut: '#6b6b6b', faint: 'rgba(0,0,0,0.05)', blue: '#2f6db5', blueA: 'rgba(47,109,181,', red: '#c8423b', grey: '#8f8f8f', limb: '#1d1d1d', limb2: '#4a4a4a' };
+}
+palette();
+new MutationObserver(palette).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', palette);
+
+// state for interaction and story
+let target = Arm.hand([S.x[0], S.x[1]]);
+let lastInput = -1e9, simT = 0, idlePhase = 0;
+let timeScale = 1, push = null, pushes = [], cutAt = null, labelsUntil = 7;
+const trail = [];
+const cloudPts = Array.from({ length: 70 }, () => [gauss(), gauss()]);
+function gauss() { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); }
+
+const setCap = (h, t) => { $('caph').textContent = h; $('capt').textContent = t; };
+const delayMs = () => S.delay * 10;
+
+function pointer(e) {
+  const r = cv.getBoundingClientRect();
+  target = toM(e.clientX - r.left, e.clientY - r.top);
+  lastInput = simT;
+}
+cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) pointer(e); });
+cv.addEventListener('pointerdown', e => {
+  pointer(e);
+  if (e.pointerType === 'mouse' && e.button === 0) doPush();
+  else cv.setPointerCapture(e.pointerId);
+});
+
+function doPush() {
+  if (push && simT - push.t0 < 0.6) return;
+  const q = [S.x[0], S.x[1]], h = Arm.hand(q), e = Arm.elbow(q);
+  let fx = h[0] - e[0], fy = h[1] - e[1]; const n = Math.hypot(fx, fy);
+  const side = Math.random() < 0.5 ? 1 : -1;
+  const dir = [-fy / n * side, fx / n * side];
+  const mag = Math.min(14, Arm.effMass(q, dir) * 0.42 / 0.06);
+  push = { t0: simT, dir, F: [dir[0] * mag, dir[1] * mag], h0: h, est0: [S.xh[0], S.xh[1]], maxDisp: 0, maxErr: 0, estMoveAt: null, path: [], epath: [], brace: S.brace, delay: delayMs(), done: false };
+  if (!reduce) timeScale = 0.18;
+}
+$('push').addEventListener('click', doPush);
+addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); doPush(); } });
+
+$('cut').addEventListener('click', () => {
+  S.senses = !S.senses;
+  $('cut').setAttribute('aria-pressed', String(!S.senses));
+  $('cut').textContent = S.senses ? 'Cut the senses' : 'Restore the senses';
+  if (!S.senses) { cutAt = simT; setCap('Senses cut', 'The brain now has only its prediction. Keep moving and watch the cloud grow while the real hand quietly wanders off.'); }
+  else { const err = drift(); cutAt = null; setCap('Senses restored', 'Just before the senses came back, the real hand was ' + Math.round(err) + ' mm from where the brain believed it was. Watch the cloud shrink and snap back onto the hand as the first signals arrive.'); }
+});
+let brainOnly = false;
+$('view').addEventListener('click', () => {
+  brainOnly = !brainOnly; $('view').setAttribute('aria-pressed', String(brainOnly));
+  if (brainOnly) setCap("The brain's view", 'This is everything the controller has: a guess about the arm and how sure it is. The real arm is hidden, just as it is from the brain. Push it and see how long the guess takes to notice.');
+});
+const NL = ['very low', 'low', 'normal', 'high', 'very high'];
+function syncSliders() {
+  const d = +$('delay').value; Arm.setDelay(S, Math.round(d / 10)); $('delayv').textContent = d + ' ms';
+  S.noise = +$('noise').value; $('noisev').textContent = NL[S.noise];
+  const b = +$('brace').value / 100; S.brace = b; $('bracev').textContent = b === 0 ? 'relaxed' : Math.round(b * 100) + ' percent';
+}
+['delay', 'noise', 'brace'].forEach(id => $(id).addEventListener('input', () => { syncSliders(); lastInput = Math.max(lastInput, simT - 3); }));
+$('brace').addEventListener('change', () => { if (S.brace > 0) setCap('Braced', 'The muscles now pull against each other, so the arm is stiff before any signal arrives. Push it and compare how far it moves. Notice the extra tremble: bracing adds noise and costs effort.'); });
+$('delay').addEventListener('change', () => setCap('Delay set to ' + delayMs() + ' ms', delayMs() === 0 ? 'With no delay the grey ring sits on the hand. Real nerves are never this fast: signals from the arm take tens of milliseconds to reach the brain.' : 'The grey ring now trails ' + delayMs() + ' ms behind. The cloud still keeps up while the arm moves as predicted. Push it to see the cost of a long delay.'));
+syncSliders();
+
+function drift() { const h = Arm.hand([S.x[0], S.x[1]]), e = Arm.hand([S.xh[0], S.xh[1]]); return Math.hypot(h[0] - e[0], h[1] - e[1]) * 1000; }
+
+function idleTarget(t) {
+  idlePhase += DT * 0.55;
+  const a = idlePhase;
+  return [0.03 + 0.17 * Math.sin(a) , 0.40 + 0.09 * Math.sin(2 * a + 0.6)];
+}
+
+function simStep() {
+  if (simT - lastInput > 8) target = idleTarget();
+  if (push) {
+    const t = simT - push.t0;
+    S.Fext = t < 0.06 ? push.F : null;
+  } else S.Fext = null;
+  Arm.step(S, target);
+  if (Math.round(simT / DT) % 6 === 0) Arm.relin(S, 6);
+  simT += DT;
+  const h = Arm.hand([S.x[0], S.x[1]]);
+  trail.push([...S.sens, simT]);
+  while (trail.length && simT - trail[0][2] > 0.35) trail.shift();
+  if (push && !push.done) {
+    const t = simT - push.t0, eh = Arm.hand([S.xh[0], S.xh[1]]);
+    push.path.push(h); push.epath.push(eh);
+    push.maxDisp = Math.max(push.maxDisp, Math.hypot(h[0] - push.h0[0], h[1] - push.h0[1]) * 1000);
+    push.maxErr = Math.max(push.maxErr, drift());
+    if (push.estMoveAt === null && Math.hypot(S.xh[0] - push.est0[0], S.xh[1] - push.est0[1]) > 0.012) push.estMoveAt = t;
+    if (t > 0.7) { push.done = true; finishPush(push); }
+  }
+}
+
+function finishPush(p) {
+  pushes.push(p);
+  const prev = pushes.slice(0, -1).reverse().find(o => Math.abs(o.brace - p.brace) > 0.15);
+  const d = p.delay;
+  let t = '';
+  if (prev) t += (p.brace > prev.brace ? 'Braced, the push moved the hand ' : 'Relaxed, the push moved the hand ') + Math.round(p.maxDisp) + ' mm, against ' + Math.round(prev.maxDisp) + ' mm before. ' + (p.brace > prev.brace ? 'Stiff muscles resist at once, without waiting for any signal. ' : 'Without stiffness, the arm has to wait for feedback. ');
+  else t += 'The push moved the hand ' + Math.round(p.maxDisp) + ' mm. ';
+  if (d > 0) t += 'For the first ' + d + ' ms the cloud did not react, because nothing about the push had reached the brain yet. Then the news arrived, the belief jumped, and the correction began. ';
+  else t += 'With no delay the belief reacted at once. ';
+  if (!prev && p.brace === 0) t += 'Now try bracing the muscles and push again.';
+  setCap('What just happened', t.trim());
+}
+
+// drawing
+function capsule(a, b, w0, w1, col) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1, nx = -dy / n, ny = dx / n;
+  ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(a[0] + nx * w0, a[1] + ny * w0); ctx.lineTo(b[0] + nx * w1, b[1] + ny * w1);
+  ctx.arc(b[0], b[1], w1, Math.atan2(ny, nx), Math.atan2(-ny, -nx));
+  ctx.lineTo(a[0] - nx * w0, a[1] - ny * w0);
+  ctx.arc(a[0], a[1], w0, Math.atan2(-ny, -nx), Math.atan2(ny, nx));
+  ctx.fill();
+}
+function label(text, x, y, col, align) {
+  ctx.font = '500 13px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 4; ctx.strokeStyle = C.bg; ctx.strokeText(text, x, y);
+  ctx.fillStyle = col; ctx.fillText(text, x, y);
+}
+function eig2(S2) {
+  const a = S2[0][0], b = S2[0][1], d = S2[1][1], tr2 = (a + d) / 2, det = a * d - b * b, disc = Math.sqrt(Math.max(0, tr2 * tr2 - det));
+  const l1 = tr2 + disc, l2 = Math.max(1e-12, tr2 - disc), ang = Math.abs(b) > 1e-14 ? Math.atan2(l1 - a, b) : (a >= d ? 0 : Math.PI / 2);
+  return [Math.sqrt(Math.max(l1, 1e-12)), Math.sqrt(l2), ang];
+}
+
+function draw() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+  // workspace grid, faint
+  const sp = px([0, 0]);
+  ctx.strokeStyle = C.faint; ctx.lineWidth = 1;
+  for (let r = 0.1; r <= 0.61; r += 0.1) { ctx.beginPath(); ctx.arc(sp[0], sp[1], r * sc, Math.PI, 2 * Math.PI); ctx.stroke(); }
+  // body seen from above
+  ctx.fillStyle = C.faint;
+  const hd = px([-0.19, -0.02]);
+  ctx.beginPath(); ctx.ellipse(hd[0], hd[1], 0.085 * sc, 0.1 * sc, 0, 0, 2 * Math.PI); ctx.fill();
+  const sl = px([-0.38, -0.035]), srr = px([0.04, -0.035]);
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(sl[0], sl[1] - 0.045 * sc, srr[0] - sl[0], 0.13 * sc, 0.05 * sc) : ctx.rect(sl[0], sl[1] - 0.045 * sc, srr[0] - sl[0], 0.13 * sc); ctx.fill();
+
+  const q = [S.x[0], S.x[1]], qh = [S.xh[0], S.xh[1]];
+  const H0 = px(Arm.hand(q)), E0 = px(Arm.elbow(q)), He = px(Arm.hand(qh)), Ee = px(Arm.elbow(qh));
+  const tg = px(target), ts = px(S.tgtSeen);
+
+  // target
+  ctx.strokeStyle = C.red; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(tg[0], tg[1], 9, 0, 2 * Math.PI); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tg[0] - 14, tg[1]); ctx.lineTo(tg[0] - 5, tg[1]); ctx.moveTo(tg[0] + 5, tg[1]); ctx.lineTo(tg[0] + 14, tg[1]); ctx.moveTo(tg[0], tg[1] - 14); ctx.lineTo(tg[0], tg[1] - 5); ctx.moveTo(tg[0], tg[1] + 5); ctx.lineTo(tg[0], tg[1] + 14); ctx.stroke();
+
+  // push paths
+  if (push && simT - push.t0 < 1.6) {
+    const fade = Math.max(0, Math.min(1, (1.6 - (simT - push.t0)) / 0.6));
+    ctx.globalAlpha = fade;
+    ctx.lineWidth = 2; ctx.setLineDash([]);
+    ctx.strokeStyle = C.limb; ctx.beginPath(); push.path.forEach((p, i) => { const a = px(p); i ? ctx.lineTo(a[0], a[1]) : ctx.moveTo(a[0], a[1]); }); ctx.stroke();
+    ctx.strokeStyle = C.blue; ctx.setLineDash([5, 4]); ctx.beginPath(); push.epath.forEach((p, i) => { const a = px(p); i ? ctx.lineTo(a[0], a[1]) : ctx.moveTo(a[0], a[1]); }); ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+  }
+
+  // senses trail
+  if (S.senses && !brainOnly) {
+    for (let i = 0; i < trail.length; i++) { const a = px(trail[i]); ctx.fillStyle = C.grey; ctx.globalAlpha = 0.25 * i / trail.length; ctx.beginPath(); ctx.arc(a[0], a[1], 2, 0, 2 * Math.PI); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    const sp2 = px(S.sens); ctx.strokeStyle = C.grey; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sp2[0], sp2[1], 8, 0, 2 * Math.PI); ctx.stroke();
+  }
+
+  // belief cloud
+  const Sg = Arm.handCov(S), [sa, sb, ang] = eig2(Sg);
+  const ra = Math.min(sa * sc, 400), rb = Math.min(sb * sc, 400);
+  ctx.save(); ctx.translate(He[0], He[1]); ctx.rotate(-ang);
+  const rr = Math.max(2 * ra, 6);
+  const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  gr.addColorStop(0, C.blueA + '0.34)'); gr.addColorStop(0.55, C.blueA + '0.16)'); gr.addColorStop(1, C.blueA + '0)');
+  ctx.save(); ctx.scale(Math.max(2.4 * ra, 7), Math.max(2.4 * rb, 7)); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+  ctx.strokeStyle = C.blueA + '0.55)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.ellipse(0, 0, Math.max(ra, 1.5), Math.max(rb, 1.5), 0, 0, 2 * Math.PI); ctx.stroke();
+  ctx.fillStyle = C.blue;
+  for (const z of cloudPts) {
+    z[0] = 0.985 * z[0] + 0.17 * gauss(); z[1] = 0.985 * z[1] + 0.17 * gauss();
+    ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(z[0] * ra, z[1] * rb, 1.4, 0, 2 * Math.PI); ctx.fill();
+  }
+  ctx.globalAlpha = 1; ctx.restore();
+
+  // estimated arm (ghost)
+  const sh = px([0, 0]);
+  if (brainOnly) {
+    capsule(sh, Ee, 13, 10, C.blueA + '0.85)'); capsule(Ee, He, 10, 6, C.blueA + '0.85)');
+  } else {
+    ctx.strokeStyle = C.blueA + '0.6)'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.moveTo(sh[0], sh[1]); ctx.lineTo(Ee[0], Ee[1]); ctx.lineTo(He[0], He[1]); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.fillStyle = C.blue; ctx.beginPath(); ctx.arc(He[0], He[1], 3.5, 0, 2 * Math.PI); ctx.fill();
+
+  // real arm
+  if (!brainOnly) {
+    capsule(sh, E0, 14, 10.5, C.limb);
+    capsule(E0, H0, 10, 6.5, C.limb);
+    ctx.fillStyle = C.bg;
+    [sh, E0].forEach(p => { ctx.beginPath(); ctx.arc(p[0], p[1], 3.2, 0, 2 * Math.PI); ctx.fill(); });
+    ctx.fillStyle = C.limb; ctx.beginPath(); ctx.arc(H0[0], H0[1], 7.5, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = C.bg; ctx.beginPath(); ctx.arc(H0[0], H0[1], 2.4, 0, 2 * Math.PI); ctx.fill();
+  }
+
+  // push arrow
+  if (push && simT - push.t0 < 0.25) {
+    const a0 = [H0[0] - push.dir[0] * 64, H0[1] + push.dir[1] * 64], a1 = [H0[0] - push.dir[0] * 16, H0[1] + push.dir[1] * 16];
+    ctx.strokeStyle = C.red; ctx.fillStyle = C.red; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(a0[0], a0[1]); ctx.lineTo(a1[0], a1[1]); ctx.stroke();
+    const an = Math.atan2(a1[1] - a0[1], a1[0] - a0[0]);
+    ctx.beginPath(); ctx.moveTo(a1[0], a1[1]); ctx.lineTo(a1[0] - 11 * Math.cos(an - 0.45), a1[1] - 11 * Math.sin(an - 0.45)); ctx.lineTo(a1[0] - 11 * Math.cos(an + 0.45), a1[1] - 11 * Math.sin(an + 0.45)); ctx.fill();
+  }
+
+  // labels
+  const showLabels = simT < labelsUntil || (push && simT - push.t0 < 0.9) || brainOnly;
+  if (showLabels) {
+    const right = H0[0] < W - 190;
+    const sx = right ? 18 : -18, al = right ? 'left' : 'right';
+    if (!brainOnly) label('real hand', H0[0] + sx, H0[1] - 16, C.ink, al);
+    label("brain's estimate", He[0] + sx, He[1] + 18 + Math.max(0, rb), C.blue, al);
+    if (S.senses && !brainOnly) { const s2 = px(S.sens); label('senses, ' + delayMs() + ' ms old', s2[0] - sx, s2[1] + 2, C.mut, right ? 'right' : 'left'); }
+    if (Math.hypot(tg[0] - H0[0], tg[1] - H0[1]) > 30) label('target', tg[0], tg[1] - 22, C.red, 'center');
+  }
+
+  // readout
+  ctx.font = '13px system-ui,-apple-system,Segoe UI,Roboto,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = C.mut;
+  ctx.fillText('belief is off by ' + Math.round(drift()) + ' mm', 12, 10);
+  ctx.fillText(S.senses ? 'senses arrive ' + delayMs() + ' ms late' : 'senses cut' + (cutAt !== null ? ', ' + (simT - cutAt).toFixed(1) + ' s' : ''), 12, 28);
+
+  // slow motion overlay
+  if (push && timeScale < 0.99) {
+    const t = (simT - push.t0) * 1000, span = Math.max(push.delay + 200, 360);
+    const bw = Math.min(320, W - 40), bx = (W - bw) / 2, by = W < 700 ? 58 : 18;
+    ctx.textAlign = 'center'; ctx.fillStyle = C.ink; ctx.font = '600 14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+    ctx.fillText('slow motion', W / 2, by - 2);
+    ctx.fillStyle = C.faint; ctx.fillRect(bx, by + 22, bw, 6);
+    ctx.fillStyle = C.ink; ctx.fillRect(bx, by + 22, bw * Math.min(1, t / span), 6);
+    const dxp = bx + bw * push.delay / span;
+    ctx.fillStyle = C.blue; ctx.fillRect(dxp - 1, by + 16, 2, 18);
+    ctx.font = '12px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+    ctx.textAlign = 'left'; ctx.fillStyle = C.red; ctx.fillText('push', bx, by + 36);
+    ctx.textAlign = 'center'; ctx.fillStyle = C.blue; ctx.fillText(t < push.delay ? 'brain has not heard yet' : 'signal arrives', Math.min(Math.max(dxp, bx + 70), bx + bw - 60), by + 36);
+    ctx.textAlign = 'right'; ctx.fillStyle = C.mut; ctx.fillText(Math.round(t) + ' ms', bx + bw, by + 36);
+  }
+}
+
+let last = performance.now(), acc = 0;
+function frame(now) {
+  const real = Math.min(0.05, (now - last) / 1000); last = now;
+  if (push) {
+    const t = simT - push.t0, hold = push.delay / 1000 + 0.3;
+    if (t > hold) timeScale = Math.min(1, timeScale + real * 1.2);
+  }
+  acc += real * timeScale;
+  let n = 0;
+  while (acc >= DT && n < 8) { simStep(); acc -= DT; n++; }
+  if (n === 8) acc = 0;
+  draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
