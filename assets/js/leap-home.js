@@ -2,8 +2,15 @@
    A visitor's choice to pause is remembered in this browser. */
 (function () {
   var cv = document.getElementById('leap-canvas'), ro = document.getElementById('leap-ro');
-  if (!cv || !ro || !window.MonkeyLeap) return;
-  var sim = new MonkeyLeap(cv, { mode: 'background', readout: ro, spark: ro.querySelector('canvas') });
+  if (!cv || !ro || !window.MonkeyLeap2) return;
+  // the text column: the monkey leaps in the margin beside it and fades behind it
+  var col = document.getElementById('content');
+  var avoid = function () {
+    if (!col) return null;
+    var a = col.getBoundingClientRect(), b = cv.getBoundingClientRect();
+    return { l: a.left - b.left, r: a.right - b.left };
+  };
+  var sim = new MonkeyLeap2(cv, { mode: 'background', readout: ro, spark: ro.querySelector('.leap-spark'), chart: ro.querySelector('.leap-chart'), avoid: avoid });
   var btn = document.getElementById('leap-pause'), key = 'leapPaused';
   var stored = null;
   try { stored = localStorage.getItem(key); } catch (e) {}
@@ -16,8 +23,8 @@
   btn.addEventListener('click', function () {
     if (sim.active) { sim.paused = true; } else { sim.paused = false; sim.forcePlay = true; }
     try { localStorage.setItem(key, sim.paused ? '1' : '0'); } catch (e) {}
-    label(); MonkeyLeap.tick();
+    label(); MonkeyLeap2.tick();
   });
   label();
-  MonkeyLeap.tick();
+  MonkeyLeap2.tick();
 })();

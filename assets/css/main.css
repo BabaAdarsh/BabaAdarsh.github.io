@@ -194,11 +194,12 @@ th { background: var(--bg-soft); }
 }
 
 /* Leaping monkey behind the home page (assets/js/monkey-leap.js).
-   The canvas sits under the page content; the readout is a small panel in the corner. */
+   The canvas sits under the page content and the monkey leaps in the right margin;
+   the readout is a small panel in the lower left corner. */
 .leap-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 .leap-bg canvas { display: block; width: 100%; height: 100%; }
 .leap-ro {
-  position: fixed; right: 12px; bottom: 12px; z-index: 5; width: 260px;
+  position: fixed; left: 12px; bottom: 12px; z-index: 5; width: 260px;
   padding: 10px 12px; background: rgba(255, 255, 255, 0.88);
   border: 1px solid var(--rule); border-radius: 6px;
   font-size: 12px; line-height: 1.45; color: #3a3a3a; font-variant-numeric: tabular-nums;
@@ -210,6 +211,7 @@ th { background: var(--bg-soft); }
 .leap-ro dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 12px; margin: 0; }
 .leap-ro dt { color: #6b6b6b; }
 .leap-ro dd { margin: 0; color: var(--text); }
+.leap-chart { display: block; width: 100%; height: 60px; margin-top: 6px; border-top: 1px solid #e4e4e4; }
 .leap-spark { display: block; width: 100%; height: 38px; margin-top: 6px; border-top: 1px solid #e4e4e4; }
 .leap-cap { color: #7a7a7a; font-size: 11px; }
 .leap-ro button {
@@ -219,7 +221,7 @@ th { background: var(--bg-soft); }
 .leap-ro button:hover { border-color: var(--text); }
 @media (max-width: 640px) {
   .leap-ro { left: 12px; width: auto; display: flex; align-items: center; gap: 10px; padding: 6px 10px; }
-  .leap-ro .leap-title, .leap-ro dl, .leap-spark, .leap-cap { display: none; }
+  .leap-ro .leap-title, .leap-ro dl, .leap-chart, .leap-spark, .leap-cap { display: none; }
   .leap-ro .leap-head { flex: 1; margin: 0; }
   .leap-ro button { margin: 0; }
   body:has(.leap-ro) .site-footer { padding-bottom: 4.5rem; }
