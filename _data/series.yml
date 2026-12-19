@@ -1,0 +1,11 @@
+# Blog series. A post joins a series by carrying the series tag in its tags.
+# The Blog page lists each series in this order, and posts in a series get
+# previous and next links within that series.
+- tag: mind in motion
+  name: Mind in Motion
+  anchor: mind-in-motion
+  blurb: A series on how the brain produces movement, readable by anyone, with optional depth for specialists. Best read in order.
+- tag: natures athletes
+  name: Nature's Athletes
+  anchor: natures-athletes
+  blurb: Remarkable movement skills of animals, from the falling cat to leaping monkeys, explained through physics, biomechanics and neuroscience. Each post stands on its own.
