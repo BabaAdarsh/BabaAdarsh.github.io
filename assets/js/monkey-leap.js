@@ -953,7 +953,9 @@
         c.stroke();
         c.globalAlpha = F * this.rainA; this.label('rain: bark is wet', W - 10, 18, COL.rain, 'right');
       }
-      if (this.J && this.annoA > 0.01) this.drawAnno();
+      // on a narrow screen there is no margin to leap in, so the figure stays faint and unlabelled behind the text
+      const rr = this.bg && this.avoid && this.avoid(), narrow = rr && this.W - rr.r <= 2.8 * this.s;
+      if (this.J && this.annoA > 0.01 && !narrow) this.drawAnno();
       c.save();
       c.translate(this.X(this.m.x), this.Y(this.m.y)); c.scale(s * this.ms, -s * this.ms);
       drawMonkey(c, this.pose(), Math.min(1, F * 1.6));
@@ -965,7 +967,7 @@
       if (r) {
         c.globalAlpha = 1; c.globalCompositeOperation = 'destination-out';
         // strong where there are margins to leap in, lighter on narrow screens where the text fills the width
-        const k = this.W - r.r > 2.8 * this.s ? 0.85 : 0.6;
+        const k = this.W - r.r > 2.8 * this.s ? 0.85 : 0.8;
         const g = c.createLinearGradient(r.l - 50, 0, r.r + 50, 0), e = 50 / (r.r - r.l + 100);
         g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(e * 1.6, 'rgba(0,0,0,' + k + ')');
         g.addColorStop(1 - e * 1.6, 'rgba(0,0,0,' + k + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
