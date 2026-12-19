@@ -32,3 +32,24 @@ title: Home
 - **Methods:** state-space, Bayesian, and neural-network modelling · KINARM robotics · multichannel EMG and motor units · NHP neurophysiology · psychophysics · TMS/tDCS
 - **Open-source code:** six tested toolboxes spanning behaviour, modelling, EMG, kinematics, neural decoding, and RNN dynamics, see <a href="/projects/">Projects</a> and <a href="https://github.com/BabaAdarsh">GitHub</a>
 - Reviewer for *Journal of Neurophysiology*, *Journal of Neuroscience*, *Cerebral Cortex*, *PLOS Biology*, *eNeuro*, and others
+
+<div class="leap-bg" aria-hidden="true"><canvas id="leap-canvas"></canvas></div>
+<aside class="leap-ro" id="leap-ro" aria-label="The leaping monkey in the background">
+  <p class="leap-title">Behind this page, a monkey plans each leap from a noisy look at the gap, a prior from past gaps, and what it has learned.</p>
+  <p class="leap-head"><b data-k="n">Leap 1</b> <span data-k="note">Walking to the branch tip.</span></p>
+  <dl>
+    <dt>Gap seen</dt><dd data-k="seen">looking</dd>
+    <dt>Prior</dt><dd data-k="prior">from past gaps</dd>
+    <dt>Belief</dt><dd data-k="belief">not yet</dd>
+    <dt>Aim</dt><dd data-k="aim">not yet</dd>
+    <dt>Take-off</dt><dd data-k="v">not yet</dd>
+    <dt>P(catch)</dt><dd data-k="p">not yet</dd>
+    <dt>Outcome</dt><dd data-k="out">waiting</dd>
+    <dt>Push memory</dt><dd data-k="mem">dry 1.00, wet untried</dd>
+  </dl>
+  <canvas class="leap-spark" aria-hidden="true"></canvas>
+  <p class="leap-cap">Landing error at the branch tip, last 24 leaps. Grey band: catchable. Shaded: rain.</p>
+  <button type="button" id="leap-pause">Pause</button>
+</aside>
+<script src="/assets/js/monkey-leap.js" defer></script>
+<script src="/assets/js/leap-home.js" defer></script>
