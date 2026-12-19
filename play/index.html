@@ -2,7 +2,7 @@
 layout: default
 title: Games
 permalink: /play/
-description: Four short games about how the brain moves the body. Play first, then see what your own brain did while you played.
+description: Five short games about how the brain moves the body. Play first, then see what your own brain did while you played.
 ---
 <style>
 .games-intro { margin-bottom: 1.5rem; }
@@ -18,7 +18,7 @@ description: Four short games about how the brain moves the body. Play first, th
 </style>
 
 <h1>Games</h1>
-<p class="muted games-intro">Four short games about how your brain moves your body. Play first. At the end, each game shows you something your own brain did while you were playing, using your own moves. Everything stays in your browser.</p>
+<p class="muted games-intro">Five short games about how your brain moves your body. Play first. Each game then shows you something your own brain does that you never notice. Everything stays in your browser.</p>
 
 <p id="device-note" class="device-note" hidden></p>
 
@@ -68,6 +68,17 @@ description: Four short games about how the brain moves the body. Play first, th
   <a class="play-link" href="{{ '/play/falling-cat/' | relative_url }}">Play</a>
 </div>
 
+<div class="card game" id="game-living-arm">
+  <span class="fit"></span>
+  <h3><a href="{{ '/play/living-arm/' | relative_url }}">The living arm</a></h3>
+  <p class="teaser">A model arm reaches for your pointer, steered by a brain that only knows where the hand is from late, noisy signals. Shove it and watch, in slow motion, how long that brain takes to notice.</p>
+  <ul class="needs">
+    <li data-device="touch"><b>Phone or tablet:</b> works well. Drag a finger and the arm follows. The push button shoves it.</li>
+    <li data-device="computer"><b>Laptop or desktop:</b> works well. Move the mouse and the arm follows. Click to shove it.</li>
+  </ul>
+  <a class="play-link" href="{{ '/play/living-arm/' | relative_url }}">Play</a>
+</div>
+
 </div>
 
 <script>
@@ -90,7 +101,8 @@ description: Four short games about how the brain moves the body. Play first, th
     'game-whose-hand':       { touch: 'good', computer: 'good' },
     'game-frog-vs-fly':      { touch: 'good', computer: 'good' },
     'game-flags-in-the-fog': { touch: 'good', computer: 'good' },
-    'game-falling-cat':      { touch: 'best', computer: 'other' }
+    'game-falling-cat':      { touch: 'best', computer: 'other' },
+    'game-living-arm':       { touch: 'good', computer: 'good' }
   };
   var label = {
     touch:    { best: 'Best on this device', good: 'Works well here', other: 'Better on a laptop' },
@@ -117,9 +129,9 @@ description: Four short games about how the brain moves the body. Play first, th
   });
 
   var note = {
-    phone: 'You are on a phone, and all four games work here. The falling cat is made for two thumbs, so it comes first.',
-    tablet: 'You are on a tablet, and all four games work here. The falling cat is made for two thumbs, so it comes first.',
-    computer: 'You are on a laptop or desktop. Three of the games are just as good here as on a phone. The falling cat is better on a phone or tablet, but it works here with the keyboard.',
+    phone: 'You are on a phone, and all five games work here. The falling cat is made for two thumbs, so it comes first.',
+    tablet: 'You are on a tablet, and all five games work here. The falling cat is made for two thumbs, so it comes first.',
+    computer: 'You are on a laptop or desktop. Four of the games are just as good here as on a phone. The falling cat is better on a phone or tablet, but it works here with the keyboard.',
     'touch-computer': 'Your computer has a touch screen as well as a mouse or keyboard, so every game works here. Use whichever feels natural.'
   }[kind];
   var el = document.getElementById('device-note');
