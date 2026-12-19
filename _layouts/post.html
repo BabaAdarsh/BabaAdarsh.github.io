@@ -1,9 +1,15 @@
 ---
 layout: default
 ---
-{%- assign series_tag = "mind in motion" -%}
 {%- assign in_series = false -%}
-{%- if page.tags contains series_tag -%}{%- assign in_series = true -%}{%- endif -%}
+{%- for s in site.data.series -%}
+  {%- if in_series == false and page.tags contains s.tag -%}
+    {%- assign in_series = true -%}
+    {%- assign series_tag = s.tag -%}
+    {%- assign series_name = s.name -%}
+    {%- assign series_anchor = s.anchor -%}
+  {%- endif -%}
+{%- endfor -%}
 <article class="post">
   <h1>{{ page.title }}</h1>
   <p class="post-meta">{{ page.date | date: "%B %-d, %Y" }}{% if page.tags.size > 0 %} · {{ page.tags | join: ", " }}{% endif %}</p>
@@ -20,11 +26,11 @@ layout: default
   {%- endfor -%}
   {%- if prev_index >= 0 -%}{%- assign prev_post = series[prev_index] -%}{%- else -%}{%- assign prev_post = nil -%}{%- endif -%}
   {%- assign next_post = series[next_index] -%}
-  <nav class="post-nav" aria-label="Mind in Motion series">
+  <nav class="post-nav" aria-label="{{ series_name }} series">
     <div class="prev">{% if prev_post %}<span class="label">Previous in the series</span><a href="{{ prev_post.url | relative_url }}">{{ prev_post.title }}</a>{% endif %}</div>
     <div class="next">{% if next_post %}<span class="label">Next in the series</span><a href="{{ next_post.url | relative_url }}">{{ next_post.title }}</a>{% endif %}</div>
   </nav>
-  <p class="post-nav-series"><em>Mind in Motion</em>, part {{ part }} of {{ series.size }}. <a href="{{ '/blog/#mind-in-motion' | relative_url }}">See the whole series</a>.</p>
+  <p class="post-nav-series"><em>{{ series_name }}</em>, part {{ part }} of {{ series.size }}. <a href="{{ '/blog/' | relative_url }}#{{ series_anchor }}">See the whole series</a>.</p>
   {%- else %}
   <nav class="post-nav" aria-label="More posts">
     <div class="prev">{% if page.previous %}<span class="label">Older post</span><a href="{{ page.previous.url | relative_url }}">{{ page.previous.title }}</a>{% endif %}</div>
