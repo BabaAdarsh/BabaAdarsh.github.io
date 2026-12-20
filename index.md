@@ -53,5 +53,5 @@ title: Home
   <p class="leap-cap">Top: how it chose its aim. Bottom: landing error at the branch tip, last 24 leaps. Grey band: catchable. Shaded: rain. Amber: one handed catch.</p>
   <button type="button" id="leap-pause">Pause</button>
 </aside>
-<script src="/assets/js/monkey-leap.js?v=4" defer></script>
-<script src="/assets/js/leap-home.js?v=4" defer></script>
+<script src="/assets/js/monkey-leap.js?v=5" defer></script>
+<script src="/assets/js/leap-home.js?v=5" defer></script>
