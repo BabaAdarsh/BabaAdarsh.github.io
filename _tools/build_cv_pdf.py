@@ -11,7 +11,7 @@ src, out = sys.argv[1], sys.argv[2]
 doc_html = open(src, encoding="utf-8").read()
 body = doc_html.split("<body>", 1)[1].split("</body>", 1)[0]
 
-INK, MUTED, ACCENT = HexColor("#1d2b35"), HexColor("#5b6b76"), HexColor("#0e6e6b")
+INK, MUTED, ACCENT = HexColor("#1a1a1a"), HexColor("#595959"), HexColor("#1a1a1a")  # plain black and grey, like the site
 S = dict(
     name=ParagraphStyle("name", fontName="Times-Bold", fontSize=18, leading=22, alignment=1, textColor=INK),
     role=ParagraphStyle("role", fontName="Helvetica", fontSize=9.5, leading=12, alignment=1, textColor=ACCENT),
@@ -23,7 +23,7 @@ S = dict(
 
 def inline(x):
     x = re.sub(r'\s*<a href="https://doi\.org/[^"]*">doi</a>', "", x)          # doi links are in the web version
-    x = re.sub(r'<a href="([^"]*)"[^>]*>(.*?)</a>', r'<a href="\1" color="#0e6e6b">\2</a>', x, flags=re.S)  # keep links clickable
+    x = re.sub(r'<a href="([^"]*)"[^>]*>(.*?)</a>', r'<a href="\1" color="#1a1a1a">\2</a>', x, flags=re.S)  # keep links clickable
     x = re.sub(r'<span class="venue">(.*?)</span>', r"<i>\1</i>", x)
     x = re.sub(r'<span class="me">(.*?)</span>', r"\1", x)
     x = x.replace("<strong>", "<b>").replace("</strong>", "</b>")

@@ -4,11 +4,13 @@
   var cv = document.getElementById('leap-canvas'), ro = document.getElementById('leap-ro');
   if (!cv || !ro || !window.MonkeyLeap2) return;
   // the text column: the monkey leaps in the margin beside it and fades behind it
-  var col = document.getElementById('content');
+  var col = document.getElementById('content'), hd = document.querySelector('.site-header');
   var avoid = function () {
     if (!col) return null;
     var a = col.getBoundingClientRect(), b = cv.getBoundingClientRect();
-    return { l: a.left - b.left, r: a.right - b.left };
+    // t: how far down the canvas the site header reaches (0 once it has scrolled away)
+    var t = hd ? Math.max(0, hd.getBoundingClientRect().bottom - b.top) : 0;
+    return { l: a.left - b.left, r: a.right - b.left, t: t };
   };
   var sim = new MonkeyLeap2(cv, { mode: 'background', readout: ro, spark: ro.querySelector('.leap-spark'), chart: ro.querySelector('.leap-chart'), avoid: avoid });
   var btn = document.getElementById('leap-pause'), key = 'leapPaused';
@@ -26,5 +28,21 @@
     label(); MonkeyLeap2.tick();
   });
   label();
+  // the numbers and plots stay folded away until a visitor asks for them; the choice is remembered
+  var more = document.getElementById('leap-more-btn'), mkey = 'leapDetails';
+  function setMore(open) {
+    ro.classList.toggle('open', open);
+    more.setAttribute('aria-expanded', open ? 'true' : 'false');
+    more.textContent = open ? 'Hide details' : 'How it decides';
+  }
+  var mstored = null;
+  try { mstored = localStorage.getItem(mkey); } catch (e) {}
+  setMore(mstored === '1');
+  more.addEventListener('click', function () {
+    var open = !ro.classList.contains('open');
+    setMore(open);
+    try { localStorage.setItem(mkey, open ? '1' : '0'); } catch (e) {}
+    MonkeyLeap2.tick();
+  });
   MonkeyLeap2.tick();
 })();

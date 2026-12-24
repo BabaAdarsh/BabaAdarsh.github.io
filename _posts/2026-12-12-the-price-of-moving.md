@@ -62,7 +62,7 @@ This has practical meaning. It helps make sense of why cues and attention can im
 So the next time you notice yourself hurrying towards something, or drifting reluctantly towards something else, you are watching your brain set a price on movement, and deciding whether the destination is worth paying it.
 
 <div class="series-note">
-That is the newest post in <b>Mind in Motion</b>. A new post goes up about once a month. Subscribe via <a href="/feed.xml">RSS</a> so you do not miss the next one.
+Next in <b>Mind in Motion</b>: why hurrying makes you miss, and what the speed and accuracy trade-off reveals about noise in the motor system. Subscribe via <a href="/feed.xml">RSS</a>.
 </div>
 
 ## References

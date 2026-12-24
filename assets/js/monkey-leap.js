@@ -1749,8 +1749,10 @@
       c.strokeStyle = COL.act; c.beginPath(); c.moveTo(x(P.off), 4); c.lineTo(x(P.off), H - 12); c.stroke();
       c.strokeStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.moveTo(x(0), H - 12); c.lineTo(x(0), H - 8); c.stroke();
       c.font = '10px Inter, system-ui, sans-serif'; c.fillStyle = '#6b6b6b'; c.textAlign = 'left';
-      c.fillText('aim beyond belief, m', 6, H - 1); c.textAlign = 'right'; c.fillStyle = COL.plan; c.fillText('P(catch)', W - 4, 10);
-      c.fillStyle = '#7a7a75'; c.fillText('minus effort', W - 4, 21);
+      c.lineJoin = 'round'; c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 3;
+      c.strokeText('aim beyond belief, m', 6, H - 1); c.fillText('aim beyond belief, m', 6, H - 1);
+      c.textAlign = 'right'; c.strokeText('P(catch)', W - 4, 10); c.fillStyle = COL.plan; c.fillText('P(catch)', W - 4, 10);
+      c.strokeText('minus effort', W - 4, 21); c.fillStyle = '#7a7a75'; c.fillText('minus effort', W - 4, 21);
     }
     /* ----- drawing ----- */
     X(x) { return (x - this.cam) * this.s; }
@@ -1760,12 +1762,15 @@
       const w = c.measureText(t).width, d = this.dpr || 1;
       let x0 = clamp(al === 'right' ? x - w : al === 'center' ? x - w / 2 : x, 4, this.W - 4 - w);
       const mb = MBOX && this.mboxOn ? [MBOX[0] / d - 4, MBOX[1] / d - 4, MBOX[2] / d + 4, MBOX[3] / d + 4] : null;
+      // on the home page the site header covers the top of the canvas, so no label may sit under it
+      const ra = this.bg && this.avoid && this.avoid(), top = Math.max(2, (ra && ra.t) || 0) + 2;
       const hit = (bx0, by) => { const b = [bx0, by - 10, bx0 + w, by + 3];
-        if (b[1] < 2 || b[3] > this.H - 1) return true;
+        if (b[1] < top || b[3] > this.H - 1) return true;
         const ov = q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1];
         return (mb && ov(mb)) || this.lbox.some(ov); };
       let y0 = y;
       for (const dy of [0, -13, 13, -26, 26, -39]) { if (!hit(x0, y + dy)) { y0 = y + dy; break; } }
+      if (y0 - 10 < top) y0 = top + 10;
       this.lbox.push([x0, y0 - 10, x0 + w, y0 + 3]);
       c.textAlign = 'left'; c.lineJoin = 'round';
       const ga = c.globalAlpha; c.globalAlpha = ga * 0.85; c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.strokeText(t, x0, y0); c.globalAlpha = ga;
