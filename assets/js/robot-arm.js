@@ -213,7 +213,7 @@ const Arm = (() => {
       this.target = this.rest.slice(); this.ptr = null; this.paused = false; this.forcePlay = false; this.on = true;
       this.n = 0; this.acc = 0; this.still = 0; this.raf = 0; this.last = 0; this.shown = false;
       this.resize();
-      new ResizeObserver(() => { this.resize(); this.draw(); }).observe(canvas);
+      new ResizeObserver(() => { this.resize(); this.draw(); this.kick(); }).observe(canvas);
       window.addEventListener('scroll', () => this.kick(), { passive: true });
       all.push(this);
     }
@@ -237,7 +237,8 @@ const Arm = (() => {
       this.kick();
     }
     clearPointer() { this.ptr = null; }
-    get active() { return this.on && !this.paused && !document.hidden && (!RobotArm.reduced || this.forcePlay); }
+    // it runs only where it can be seen: a hidden canvas or a margin too narrow for it stops the simulation
+    get active() { return this.on && !this.paused && !document.hidden && (!RobotArm.reduced || this.forcePlay) && !!this.layout(); }
     kick() {
       if (this.raf || !this.active) { if (!this.raf) this.draw(); return; }
       this.last = performance.now(); this.still = 0;
@@ -249,9 +250,9 @@ const Arm = (() => {
         if (k === 6) this.acc = 0;
         this.draw();
         // once the pointer has gone quiet and the arm has settled at rest, stop computing
-        const v = Math.abs(this.S.x[2]) + Math.abs(this.S.x[3]);
-        this.still = !this.live() && v < 0.02 ? this.still + dt : 0;
-        if (this.still > 1.5) { this.raf = 0; return; }
+        // (motor noise keeps it from ever being perfectly still, so this counts time since the pointer went quiet)
+        this.still = this.live() ? 0 : this.still + dt;
+        if (this.still > 3) { this.raf = 0; return; }
         this.raf = requestAnimationFrame(loop);
       };
       this.raf = requestAnimationFrame(loop);
