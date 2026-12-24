@@ -55,9 +55,11 @@ title: Home
 - Reviewer for *Journal of Neurophysiology*, *Journal of Neuroscience*, *Cerebral Cortex*, *PLOS Biology*, *eNeuro*, and others
 
 <div class="leap-bg" aria-hidden="true"><canvas id="leap-canvas"></canvas></div>
+<div class="leap-bg arm-bg" aria-hidden="true"><canvas id="arm-canvas"></canvas></div>
 <aside class="leap-ro" id="leap-ro" aria-label="The leaping monkey in the background">
   <p class="leap-title">Beside this page, a monkey sizes up each gap with a few noisy looks, weighs them against past gaps, picks an aim, and learns from where it lands.</p>
   <p class="leap-head"><b data-k="n">Leap 1</b> <span data-k="note">Walking to the branch tip.</span></p>
+  <p class="leap-hint">Move your pointer near the monkey, or click a branch ahead of it to leave a fig.</p>
   <div class="leap-more" id="leap-more">
   <dl>
     <dt>Prior</dt><dd data-k="prior">from past gaps</dd>
@@ -77,5 +79,6 @@ title: Home
   <button type="button" id="leap-more-btn" aria-controls="leap-more" aria-expanded="false">How it decides</button>
   <button type="button" id="leap-pause">Pause</button>
 </aside>
-<script src="/assets/js/monkey-leap.js?v=7" defer></script>
-<script src="/assets/js/leap-home.js?v=8" defer></script>
+<script src="/assets/js/monkey-leap.js?v=8" defer></script>
+<script src="/assets/js/robot-arm.js?v=1" defer></script>
+<script src="/assets/js/leap-home.js?v=9" defer></script>
