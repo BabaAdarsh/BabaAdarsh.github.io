@@ -313,7 +313,9 @@ const Arm = (() => {
       c.globalAlpha = 0.85; c.fillStyle = '#6b6b6b'; c.font = '500 11px Inter, system-ui, sans-serif'; c.textAlign = 'left';
       const cx = 10, cw = Math.max(120, L.a.l - 22);
       const lines = wrapText(c, 'Robot arm. It sees your pointer 100 ms late, so it moves on a prediction. Dashed: where it thinks its arm is. Grey cloud: how unsure it is.', cw);
-      lines.forEach((t, i) => c.fillText(t, cx, H - 120 - (lines.length - 1 - i) * 14 - this.capLift()));
+      // with the monkey's details open the panel fills the lower margin, so the caption is left out
+      const panel = document.getElementById('leap-ro'), folded = !(panel && panel.classList.contains('open'));
+      if (folded) lines.forEach((t, i) => c.fillText(t, cx, H - 120 - (lines.length - 1 - i) * 14 - this.capLift()));
       // keep the arm faint where it crosses the text column
       const A = L.a;
       c.globalAlpha = 1; c.globalCompositeOperation = 'destination-out';
