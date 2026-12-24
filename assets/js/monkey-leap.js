@@ -1760,12 +1760,15 @@
       const w = c.measureText(t).width, d = this.dpr || 1;
       let x0 = clamp(al === 'right' ? x - w : al === 'center' ? x - w / 2 : x, 4, this.W - 4 - w);
       const mb = MBOX && this.mboxOn ? [MBOX[0] / d - 4, MBOX[1] / d - 4, MBOX[2] / d + 4, MBOX[3] / d + 4] : null;
+      // on the home page the site header covers the top of the canvas, so no label may sit under it
+      const ra = this.bg && this.avoid && this.avoid(), top = Math.max(2, (ra && ra.t) || 0) + 2;
       const hit = (bx0, by) => { const b = [bx0, by - 10, bx0 + w, by + 3];
-        if (b[1] < 2 || b[3] > this.H - 1) return true;
+        if (b[1] < top || b[3] > this.H - 1) return true;
         const ov = q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1];
         return (mb && ov(mb)) || this.lbox.some(ov); };
       let y0 = y;
       for (const dy of [0, -13, 13, -26, 26, -39]) { if (!hit(x0, y + dy)) { y0 = y + dy; break; } }
+      if (y0 - 10 < top) y0 = top + 10;
       this.lbox.push([x0, y0 - 10, x0 + w, y0 + 3]);
       c.textAlign = 'left'; c.lineJoin = 'round';
       const ga = c.globalAlpha; c.globalAlpha = ga * 0.85; c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.strokeText(t, x0, y0); c.globalAlpha = ga;

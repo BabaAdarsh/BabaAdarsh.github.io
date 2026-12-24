@@ -15,7 +15,7 @@ title: Home
 ## News
 
 <ul class="news-list">
-  <li><span class="news-date">Dec 2026</span><span>New posts in <a href="/blog/#mind-in-motion"><em>Mind in Motion</em></a>, and a new <a href="/play/">Games</a> page with four short games about how the brain moves the body.</span></li>
+  <li><span class="news-date">Dec 2026</span><span>Started <a href="/blog/#natures-athletes"><em>Nature's Athletes</em></a>, a blog series on the movement skills of animals, and added new posts to <a href="/blog/#mind-in-motion"><em>Mind in Motion</em></a>. A new <a href="/play/">Games</a> page has five short games about how the brain moves the body, including <a href="/play/living-arm/">The living arm</a>.</span></li>
   <li><span class="news-date">Nov 2026</span><span>Gave a talk in the Centre for Neuroscience Studies Seminar Series at Queen's University.</span></li>
   <li><span class="news-date">Jul 2026</span><span>Paper published in <em>iScience</em>: contextual cues and transition statistics drive expression of competing motor memories.</span></li>
   <li><span class="news-date">Jun 2026</span><span>Started <a href="/blog/#mind-in-motion"><em>Mind in Motion</em></a>, a public-facing series on the neuroscience of movement, written to be readable by anyone but with depth for specialists.</span></li>
@@ -53,5 +53,5 @@ title: Home
   <p class="leap-cap">Top: how it chose its aim. Bottom: landing error at the branch tip, last 24 leaps. Grey band: catchable. Shaded: rain. Amber: one handed catch.</p>
   <button type="button" id="leap-pause">Pause</button>
 </aside>
-<script src="/assets/js/monkey-leap.js?v=5" defer></script>
-<script src="/assets/js/leap-home.js?v=5" defer></script>
+<script src="/assets/js/monkey-leap.js?v=6" defer></script>
+<script src="/assets/js/leap-home.js?v=6" defer></script>
