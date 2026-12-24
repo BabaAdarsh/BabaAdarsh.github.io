@@ -16,15 +16,25 @@ A central challenge in cognitive neuroscience is understanding how the brain sel
 
 My work shows that behavioural flexibility depends on two separable processes: inferred context determines **which memory is expressed**, while error structure, feedback timing, and task history determine **how the behavioural policy is updated**. Recent work demonstrates that memory expression is systematically biased by learned transition statistics (Kumar et al., *iScience*, 2026), that model-based and model-free mechanisms leave durable imprints on subsequent learning (*J Neurophysiol*, 2025), and that distinct error signals drive learning through separate mechanisms (*PLOS Biology*, 2024).
 
+<p class="muted">In plain words: <a href="/blog/2026/two-kinds-of-error/">two signals that drive learning</a> · <a href="/blog/2026/why-your-brain-keeps-competing-memories/">competing memories</a> · <a href="/blog/2026/model-based-model-free/">habit and flexibility</a></p>
+
 ## Embodied sensing and neuromuscular control
 
 Prediction and learning depend not only on external context but on internal estimates of the body. Proprioception, muscle activation, co-contraction, and coordination patterns make the body an active part of inference, not merely the output of a motor command.
 
 At Queen's, I investigate how agonist-antagonist co-contraction shapes action, proprioceptive perception, and motor-unit function, using multichannel EMG, motor-unit recordings, adaptive psychophysics, and KINARM exoskeleton tasks.
 
+<p class="muted">In plain words: <a href="/blog/2026/why-we-brace-when-unsure/">why we brace when unsure</a> · <a href="/blog/2026/moving-in-the-dark/">how the brain feels the body</a> · <a href="/blog/2026/what-the-robot-sees/">the Kinarm robot</a></p>
+
 ## Neural mechanisms and neurorehabilitation
 
 As part of the multi-university **CanStim** program on brain stimulation for stroke neurorehabilitation, I analyze local field potentials and multi-electrode array recordings to examine how visual and proprioceptive inputs are integrated across primary motor and premotor cortices during goal-directed reaching, and how these network dynamics are disrupted after focal ischemic lesions in a non-human primate stroke model. The long-term goal: interpretable, mechanism-grounded targets and biomarkers for neurorehabilitation.
+
+<p class="muted">In plain words: <a href="/blog/2026/engine-not-keyboard/">motor cortex as an engine</a> · <a href="/blog/2026/catching-a-moving-target/">the smart reflex</a> · try <a href="/play/living-arm/">the living arm</a></p>
+
+## Where this is going
+
+The next questions follow from these three threads. First, if poor performance can reflect expression of the wrong memory rather than a failure to learn, then training could be designed to help the nervous system infer the right context, and this matters for rehabilitation after stroke. Second, if the state of the muscles shapes what we feel, then patterns of muscle activation are part of perception and should be measured alongside behaviour. Third, I want to connect these behavioural principles to population activity in motor and premotor cortex, so that models of learning make predictions at the level of neural activity as well as movement.
 
 ## Approach
 

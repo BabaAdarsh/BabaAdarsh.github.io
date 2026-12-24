@@ -1749,8 +1749,10 @@
       c.strokeStyle = COL.act; c.beginPath(); c.moveTo(x(P.off), 4); c.lineTo(x(P.off), H - 12); c.stroke();
       c.strokeStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.moveTo(x(0), H - 12); c.lineTo(x(0), H - 8); c.stroke();
       c.font = '10px Inter, system-ui, sans-serif'; c.fillStyle = '#6b6b6b'; c.textAlign = 'left';
-      c.fillText('aim beyond belief, m', 6, H - 1); c.textAlign = 'right'; c.fillStyle = COL.plan; c.fillText('P(catch)', W - 4, 10);
-      c.fillStyle = '#7a7a75'; c.fillText('minus effort', W - 4, 21);
+      c.lineJoin = 'round'; c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 3;
+      c.strokeText('aim beyond belief, m', 6, H - 1); c.fillText('aim beyond belief, m', 6, H - 1);
+      c.textAlign = 'right'; c.strokeText('P(catch)', W - 4, 10); c.fillStyle = COL.plan; c.fillText('P(catch)', W - 4, 10);
+      c.strokeText('minus effort', W - 4, 21); c.fillStyle = '#7a7a75'; c.fillText('minus effort', W - 4, 21);
     }
     /* ----- drawing ----- */
     X(x) { return (x - this.cam) * this.s; }

@@ -15,6 +15,20 @@ github_url: "https://github.com/BabaAdarsh"
 linkedin_url: "https://www.linkedin.com/in/adarsh-kumar-35a7a32a7/"
 
 markdown: kramdown
+plugins:
+  - jekyll-sitemap
 permalink: /blog/:year/:title/
 exclude:
   - README.md
+  - _tools
+
+# Keep the private hq app and helper files out of the sitemap search engines read.
+defaults:
+  - scope:
+      path: "hq"
+    values:
+      sitemap: false
+  - scope:
+      path: "404.html"
+    values:
+      sitemap: false

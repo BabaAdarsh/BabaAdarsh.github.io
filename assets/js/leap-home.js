@@ -28,5 +28,21 @@
     label(); MonkeyLeap2.tick();
   });
   label();
+  // the numbers and plots stay folded away until a visitor asks for them; the choice is remembered
+  var more = document.getElementById('leap-more-btn'), mkey = 'leapDetails';
+  function setMore(open) {
+    ro.classList.toggle('open', open);
+    more.setAttribute('aria-expanded', open ? 'true' : 'false');
+    more.textContent = open ? 'Hide details' : 'How it decides';
+  }
+  var mstored = null;
+  try { mstored = localStorage.getItem(mkey); } catch (e) {}
+  setMore(mstored === '1');
+  more.addEventListener('click', function () {
+    var open = !ro.classList.contains('open');
+    setMore(open);
+    try { localStorage.setItem(mkey, open ? '1' : '0'); } catch (e) {}
+    MonkeyLeap2.tick();
+  });
   MonkeyLeap2.tick();
 })();

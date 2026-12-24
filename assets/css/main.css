@@ -219,11 +219,19 @@ th { background: var(--bg-soft); }
   background: var(--bg); color: var(--text); border: 1px solid var(--rule); border-radius: 4px; cursor: pointer;
 }
 .leap-ro button:hover { border-color: var(--text); }
-@media (max-width: 640px) {
-  .leap-ro { left: 12px; width: auto; display: flex; align-items: center; gap: 10px; padding: 6px 10px; }
-  .leap-ro .leap-title, .leap-ro dl, .leap-chart, .leap-spark, .leap-cap { display: none; }
-  .leap-ro .leap-head { flex: 1; margin: 0; }
-  .leap-ro button { margin: 0; }
-  body:has(.leap-ro) .site-footer { padding-bottom: 4.5rem; }
-}
-@media (min-width: 641px) { body:has(.leap-ro) .site-footer { padding-bottom: 15rem; } }
+.leap-more { display: none; }
+.leap-ro.open .leap-more { display: block; }
+.leap-ro:not(.open) .leap-title { display: none; }
+.leap-ro button + button { margin-left: 6px; }
+/* On phones the monkey sits behind the text, so the panel would only cover the page. */
+@media (max-width: 640px) { .leap-ro { display: none; } }
+@media (min-width: 641px) { body:has(.leap-ro) .site-footer { padding-bottom: 6rem; } body:has(.leap-ro.open) .site-footer { padding-bottom: 32rem; } }
+
+/* Selected work on the home page */
+.selected { display: grid; gap: 1rem; margin: 0 0 1.5rem; }
+.sel-item { border-left: 3px solid var(--rule); padding: 0.1rem 0 0.1rem 0.9rem; }
+.sel-item p { margin: 0 0 0.3rem; }
+.sel-q { font-weight: 600; }
+.sel-links { font-size: 0.92rem; color: var(--muted); }
+.contact-line { color: var(--muted); }
+.pub .plain { font-size: 0.92rem; }
