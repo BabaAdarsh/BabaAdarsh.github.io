@@ -78,4 +78,4 @@ title: Home
   <button type="button" id="leap-pause">Pause</button>
 </aside>
 <script src="/assets/js/monkey-leap.js?v=7" defer></script>
-<script src="/assets/js/leap-home.js?v=7" defer></script>
+<script src="/assets/js/leap-home.js?v=8" defer></script>
