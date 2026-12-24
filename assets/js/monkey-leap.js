@@ -8,7 +8,10 @@
    bending branch; after a short leap a hand catch, hang and pull-up; a grip that fails by friction; a fall
    caught on a lower branch; or a drop to the ground and a climb back. A context-specific push memory (dry vs
    wet bark) learns from where the body came down relative to where it aimed.
-   Usage: new MonkeyLeap2(canvas, {mode:'background'|'corner', readout, spark, chart, avoid}) */
+   Interactive option (interactive: true): the monkey's head follows a pointer, it stops on the branch to watch and
+   point at it, and a fig dropped on a branch ahead (dropFig) is walked and leapt to and eaten. These change only the
+   drawn head and near arm and where a walk stops, never the leap physics.
+   Usage: new MonkeyLeap2(canvas, {mode:'background'|'corner', readout, spark, chart, avoid, interactive}) */
 (function () {
   const G = 9.81;
   const BH = 0.2;            // centre of mass above the branch when standing (m)
@@ -603,7 +606,7 @@
     o.fillStyle = g3; o.fillRect(-0.7, -0.7, 1.4, 1.4); o.restore();
     o.globalCompositeOperation = 'source-over';
     // the head a little larger than the torso alone would suggest, as in a macaque
-    o.save(); o.translate(hx, hy); o.scale(1.12, 1.12); drawHead(o); o.restore();
+    o.save(); o.translate(hx, hy); o.scale(1.12, 1.12); if (p.headRot) o.rotate(p.headRot); drawHead(o); o.restore();
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = Math.min(1, alpha);
     c.drawImage(OFF, 0, 0, w, h, i0, j0, w, h);
     c.restore();
@@ -840,6 +843,8 @@
       this.fade = this.fade0 = this.bg ? 0.7 : 1;
       this.ms = 1;                         // drawn at true size, so the 1 m scale bar holds for the monkey too
       this.visible = true; this.paused = false;
+      // interactive state: the pointer it watches, the fig it chases, the head turn and the pointing arm (drawn only)
+      this.play = !!opt.interactive; this.ptr = null; this.fig = null; this.miss = null; this.hr = 0; this.pw = 0; this.eat = 0; this.watched = 0;
       this.reset(); this.resize();
       new ResizeObserver(() => { this.resize(); this.draw(); }).observe(canvas);
       new IntersectionObserver(es => { this.visible = es[0].isIntersecting; MonkeyLeap2.tick(); }).observe(canvas);
@@ -1009,7 +1014,14 @@
         if (this.t > 0.6) { this.on = null; this.settle(); }
       } else if (ph === 'rest') {
         this.stand(dt);
-        if (this.t > this.restT) this.nextPath();
+        if (this.play && this.figNear()) this.startEat('rest');
+        else if (this.t > (this.fig ? Math.min(this.restT, 0.5) : this.restT) && !this.holdRest()) this.nextPath();
+      } else if (ph === 'eat') {
+        // the fig goes to the mouth and is chewed (head bobs), then the walk or the pause carries on
+        this.stand(dt);
+        m.headBob = this.t > 0.5 ? Math.sin(this.t * 14) * 0.012 : 0;
+        if (this.t > 0.45 && this.fig && this.fig.eaten === undefined) { this.fig.eaten = this.t; }
+        if (this.t > 1.9) { this.fig = null; m.headBob = 0; this.phase = this.eatNext; this.t = this.eatNext === 'rest' ? this.restT : 0; this.note('Fig eaten. On to the next tree.'); }
       }
       this.afterStep(dt, prevAng);
     }
@@ -1048,13 +1060,14 @@
       const anchor = this.anchor();
       this.cam = lerp(this.cam, m.x - anchor / this.s, Math.min(1, dt * 1.2));
       {
-        const act = J && ph !== 'walk' && ph !== 'rest';
+        const act = J && ph !== 'walk' && ph !== 'rest' && ph !== 'eat';
         let yw = (act ? Math.max(J.y00 || m.y, J.to.h + BH) : m.y) + 2.45 - this.H / this.s;
         if (this.bg) yw = Math.max(-0.35, yw + 0.6);
         this.camY = lerp(this.camY, yw, Math.min(1, dt * 1.5));
       }
       while (this.trees.length < this.ti + 5) this.w.extend();
       while (this.ti > 2) { this.trees.shift(); this.ti--; }
+      if (this.play) this.attend(dt);
     }
     anchor() {
       const r = this.avoid && this.avoid();
@@ -1076,7 +1089,7 @@
     bodyY(br, x) { return br ? 0.5 * (br.yAt(x + 0.15) + br.yAt(x - 0.1)) + BH : BH * 0.6 + 0.05; }
     walk(dt) {
       const m = this.m, seg = this.path[0];
-      if (!seg) { if (this.on) this.on.load(m.x, 1); this.beginLook(); return; }   // the branch keeps carrying the body
+      if (!seg) { if (this.on) this.on.load(m.x, 1); if (this.play && this.figNear()) { this.startEat('walk'); return; } this.beginLook(); return; }   // the branch keeps carrying the body
       m.cr = 0; m.headBob = 0;
       const next = this.path[1];
       if (seg.k === 'br' || seg.k === 'ground') {
@@ -1096,13 +1109,22 @@
           if (D.t >= D.T) { seg.dm = null; seg.h0 = null; }
           return;
         }
+        // a fig at the near palm is taken at once; one ahead on this branch: the walk stops with the near palm at it
+        if (this.play && this.figNear()) { m.v = 0; this.startEat('walk'); return; }
+        if (this.play && br && this.fig && !this.fig.eaten && this.fig.br === br && seg.figTo === undefined) {
+          const sx = this.fig.x - 0.17, dir = Math.sign(seg.to - m.x || 1);
+          if ((sx - m.x) * dir > 0.01 && (seg.to - sx) * dir > 0) { seg.figTo = seg.to; seg.to = sx; }
+        }
         // speed ramps up and brakes at about 0.2 g; the walk stops only where the path turns (the trunk) or ends
-        const dist = (seg.to - m.x) * Math.sign(seg.to - m.x || 1), stops = !next || next.k === 'trunk';
+        const dist = (seg.to - m.x) * Math.sign(seg.to - m.x || 1), stops = !next || next.k === 'trunk' || seg.figTo !== undefined;
         const tgt = stops ? Math.min(VWALK, Math.sqrt(2 * AWALK * Math.max(0, dist))) : VWALK;
         m.v = clamp(tgt, m.v - 1.6 * AWALK * dt, m.v + AWALK * dt);
         const st = m.v * dt, dir = Math.sign(seg.to - m.x);
         const xo = m.x;
-        if (dist <= st || (stops && dist < 0.004 && m.v < 0.05)) { m.x = seg.to; this.path.shift(); if (stops) m.v = 0; }
+        if (dist <= st || (stops && dist < 0.004 && m.v < 0.05)) {
+          m.x = seg.to; this.path.shift(); if (stops) m.v = 0;
+          if (seg.figTo !== undefined) { this.path.unshift({ k: 'br', br, to: seg.figTo }); if (this.figNear()) { m.v = 0; this.startEat('walk'); return; } }
+        }
         else m.x += dir * st;
         m.S = STRIDE; m.gofs = GAIT_WALK; m.gp += Math.abs(m.x - xo) / STRIDE;
         m.ang = lerp(m.ang, this.slopeAng(br), Math.min(1, dt * 10));
@@ -1541,7 +1563,7 @@
     tailStep(dt) {
       const m = this.m, ph = this.phase, n = m.tail.length;
       this.lastPh = ph;
-      if (this.J && ph !== 'fall' && ph !== 'walk' && ph !== 'rest') this.J.fp0 = this.pose();   // a fall swings in from here
+      if (this.J && ph !== 'fall' && ph !== 'walk' && ph !== 'rest' && ph !== 'eat') this.J.fp0 = this.pose();   // a fall swings in from here
       if (ph === 'flight' || ph === 'fall') return;          // driven by tailFly inside the ballistic phases
       let base, curl, k;
       if (ph === 'hang' || ph === 'slip') { base = -Math.PI / 2 - 0.2; curl = 0.05; k = 6; }
@@ -1585,7 +1607,7 @@
         const e = seg.mt !== undefined ? smooth(seg.mt / seg.mT) : 1;
         if (e < 1 && seg.h0) { for (let i = 0; i < 4; i++) P[i] = [lerp(seg.h0[i][0], P[i][0], e), lerp(seg.h0[i][1], P[i][1], e)]; }
         A = [P[0], P[1]]; Lg = [P[2], P[3]]; foot = lerp(0, -1.2, e); grip = true;
-      } else if (ph === 'walk' || ph === 'rest' || ph === 'ground') {
+      } else if (ph === 'walk' || ph === 'rest' || ph === 'ground' || ph === 'eat') {
         const br = ph === 'ground' ? null : this.on, amp = ph === 'walk' ? smooth((m.v || 0) / 0.3) : 0;
         const P = this.gaitHolds(br, amp, 0);
         A = [P[0], P[1]]; Lg = [P[2], P[3]]; grip = true;
@@ -1846,9 +1868,10 @@
         const xm = this.m.x - 0.02, yb2 = sbr.yAt(xm);
         c.globalAlpha = F * 0.12; c.fillStyle = '#000'; c.beginPath(); c.ellipse(this.X(xm), this.Y(yb2) + 0.004 * s, 0.15 * s, 0.016 * s, -Math.atan(sbr.slopeAt(xm)), 0, 7); c.fill();
       }
+      if (this.play) { c.save(); this.drawFig(fold ? 1 - kf : 1); c.restore(); }
       c.save();
       c.translate(this.X(this.m.x), this.Y(this.m.y)); c.scale(s * this.ms, -s * this.ms);
-      drawMonkey(c, this.pose(), Math.min(1, this.fade0 * 1.6) * (fold ? 1 - kf : 1), 'main');
+      drawMonkey(c, this.play ? this.lookPose(this.pose()) : this.pose(), Math.min(1, this.fade0 * 1.6) * (fold ? 1 - kf : 1), 'main');
       c.restore();
       // leaves in front of the monkey on its own tree, for depth
       for (const t of this.trees) this.drawLeaves(t, true);
@@ -2129,6 +2152,130 @@
       c.stroke();
     }
     /* ----- run control ----- */
+    /* ----- interaction: the pointer, the fig ----- */
+    // a point on the canvas (CSS px) in metres in the scene
+    toWorld(X, Y) { return [this.cam + X / this.s, this.camY + (this.H - Y) / this.s]; }
+    // where the visitor's pointer is (client px), or null when it has left; touch taps hold for a few seconds
+    setPointer(cx, cy, touch) {
+      const r = this.cv.getBoundingClientRect();
+      this.ptr = { X: cx - r.left, Y: cy - r.top, t: performance.now(), hold: touch ? 3000 : 2500 };
+    }
+    clearPointer() { this.ptr = null; }
+    ptrLive() { return this.ptr && performance.now() - this.ptr.t < this.ptr.hold ? this.ptr : null; }
+    note(t) { if (!this.ro) return; const e = this.ro.querySelector('[data-k="note"]'); if (e) e.textContent = t; }
+    // the branch it is on or heading for, and how far along it is; branches before this are behind it
+    progress() {
+      const m = this.m, ph = this.phase, J = this.J;
+      if (this.on && (ph === 'walk' || ph === 'rest' || ph === 'eat' || ph === 'look' || ph === 'crouch')) return [this.on, ph === 'look' || ph === 'crouch' ? m.x + 0.3 : m.x + 0.1];
+      if (ph === 'walk') { const s = this.path.find(q => q.k === 'br' && q.br); if (s) return [s.br, -1e9]; }
+      if (J && (ph === 'push' || ph === 'flight' || ph === 'land' || ph === 'hang' || ph === 'slip' || ph === 'mantle')) return [J.to, -1e9];
+      if (J) return [J.next.R, -1e9];
+      return null;
+    }
+    // a click or tap at client (cx, cy): hang a fig on the nearest point of a branch the monkey has still to reach
+    dropFig(cx, cy) {
+      if (!this.play) return false;
+      const r = this.cv.getBoundingClientRect(), X = cx - r.left, Y = cy - r.top, pr = this.progress();
+      if (!pr) return false;
+      const list = []; for (const t of this.trees) list.push(t.L, t.R);
+      const i0 = list.indexOf(pr[0]);
+      let best = null;
+      list.forEach((b, i) => {
+        if (i0 < 0 || i < i0) return;
+        const a = b.dir > 0 ? b.t.x + 0.22 : b.tip + 0.3, z = b.dir > 0 ? b.tip - 0.04 : b.t.x - 0.22;
+        for (let x = a; x <= z; x += 0.03) {
+          if (i === i0 && x < pr[1]) continue;
+          const d = Math.hypot(this.X(x) - X, this.Y(b.yAt(x) - 0.06) - Y);
+          if (!best || d < best.d) best = { d, b, x };
+        }
+      });
+      if (!best || best.d > 120) { this.miss = { X, Y, t: performance.now() }; MonkeyLeap2.tick(); return false; }
+      this.fig = { br: best.b, x: best.x, t: performance.now() };
+      this.note('A fig! It heads for it.');
+      MonkeyLeap2.tick();
+      return true;
+    }
+    figNear() {
+      const f = this.fig; if (!f || f.eaten !== undefined || this.on !== f.br) return false;
+      // after a landing it can reach back for a fig it came down just past
+      const e = f.x - (this.m.x + 0.17);
+      return e > (this.phase === 'rest' ? -0.8 : -0.3) && e < 0.12;
+    }
+    startEat(next) { this.eatNext = next; this.phase = 'eat'; this.t = 0; this.m.v = 0; this.note('Got the fig.'); }
+    // it stays to watch a pointer that moves near it, for up to 12 s
+    holdRest() {
+      const p = this.play && this.ptrLive(); if (!p || this.fig) return false;
+      const [wx] = this.toWorld(p.X, p.Y);
+      return Math.abs(wx - this.m.x) < 6 && this.t < this.restT + 12;
+    }
+    // what it attends to: the fig first, then the pointer; head turn with a smooth pursuit lag, near arm points
+    attend(dt) {
+      const m = this.m, ph = this.phase, f = this.fig;
+      // a fig the monkey left behind, or one on a tree that is gone, is dropped
+      if (f && f.eaten === undefined) {
+        const gone = !this.trees.some(t => t.L === f.br || t.R === f.br), pr = this.progress();
+        if (gone || (ph === 'walk' && this.on === f.br && f.x < m.x - 0.3)) { this.fig = null; this.note('Missed the fig.'); }
+      }
+      let g = null;
+      if (this.fig && this.fig.eaten === undefined) g = [this.fig.x, this.fig.br.yAt(this.fig.x) - 0.06];
+      else { const p = this.ptrLive(); if (p) g = this.toWorld(p.X, p.Y); }
+      const free = ph === 'walk' && !(this.path[0] && this.path[0].k === 'trunk') || ph === 'rest' || ph === 'ground';
+      let hr = 0, pw = 0;
+      if (g && free) {
+        const ca = Math.cos(m.ang), sa = Math.sin(m.ang), dx = (g[0] - m.x) / this.ms, dy = (g[1] - m.y) / this.ms;
+        const bx = dx * ca + dy * sa - 0.27, by = -dx * sa + dy * ca - 0.07;
+        const a = Math.atan2(by, bx);
+        hr = clamp(a, -0.75, 0.85);
+        if (Math.abs(a) > 2.2) hr = 0.35 * Math.sign(a);          // behind it: a glance over the shoulder
+        this.pa = Math.atan2(-dx * sa + dy * ca - 0.03, dx * ca + dy * sa - 0.13);
+        if (ph === 'rest' && this.t > 0.25 && Math.hypot(dx, dy) > 0.25) pw = 1;
+      }
+      if (ph === 'eat') { hr = -0.12; pw = 0; }
+      const k = Math.abs(hr - this.hr) > 0.5 ? 14 : 6;             // a quick shift for a big jump, then pursuit
+      this.hr += (hr - this.hr) * Math.min(1, dt * k);
+      this.pw += (pw - this.pw) * Math.min(1, dt * 5);
+      this.eat = ph === 'eat' ? Math.min(1, this.eat + dt * 4) : Math.max(0, this.eat - dt * 4);
+      if (pw) this.watched += dt;
+    }
+    // the drawn pose: head turned to what it attends to; the near arm pointing, or bringing the fig to the mouth
+    lookPose(p) {
+      if (!this.play) return p;
+      p.headRot = this.hr;
+      const sh = [0.13, 0.03];
+      if (this.pw > 0.01 && this.pa !== undefined) {
+        const a = clamp(wrap(this.pa), -0.9, 2.3), tx = sh[0] + 0.27 * Math.cos(a), ty = sh[1] + 0.27 * Math.sin(a);
+        const w = smooth(this.pw);
+        p.A = [[lerp(p.A[0][0], tx, w), lerp(p.A[0][1], ty, w)], p.A[1]];
+      }
+      if (this.eat > 0.01) {
+        const w = smooth(this.eat), mx = p.head[0] + 0.07, my = p.head[1] - 0.05;
+        p.A = [[lerp(p.A[0][0], mx, w), lerp(p.A[0][1], my, w)], p.A[1]];
+      }
+      return p;
+    }
+    drawFig(alpha) {
+      const c = this.c, f = this.fig, s = this.s;
+      if (this.miss) {
+        const age = (performance.now() - this.miss.t) / 700;
+        if (age > 1) this.miss = null;
+        else { c.globalAlpha = (1 - age) * 0.6 * alpha; c.strokeStyle = COL.text; c.lineWidth = 1; c.beginPath(); c.arc(this.miss.X, this.miss.Y, 8 + 14 * age, 0, 7); c.stroke(); this.label('no branch ahead here', this.miss.X + 12, this.miss.Y + 4, COL.text, 'left'); }
+      }
+      if (!f) return;
+      let x = this.X(f.x), y = this.Y(f.br.yAt(f.x) - 0.06), r = Math.max(6, 0.04 * s);   // drawn a little larger than life so it can be seen
+      if (f.eaten !== undefined) {
+        // held in the near hand on its way to the mouth, then gone
+        const ca = Math.cos(this.m.ang), sa = Math.sin(this.m.ang), hx = 0.34, hy = 0.02;
+        x = this.X(this.m.x + (hx * ca - hy * sa) * this.ms); y = this.Y(this.m.y + (hx * sa + hy * ca) * this.ms);
+        r *= Math.max(0, 1 - (this.t - f.eaten) / 1.2);
+        if (r < 0.5) return;
+      }
+      const grow = Math.min(1, (performance.now() - f.t) / 250);
+      c.globalAlpha = alpha;
+      if (f.eaten === undefined) { c.strokeStyle = '#5b5a45'; c.lineWidth = Math.max(1, 0.006 * s); c.beginPath(); c.moveTo(x, y - r * 1.9); c.lineTo(x, y - r * 0.9); c.stroke(); }
+      c.fillStyle = '#5e3f52'; c.beginPath(); c.ellipse(x, y, r * 0.85 * grow, r * grow, 0, 0, 7); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.25)'; c.beginPath(); c.ellipse(x - r * 0.3, y - r * 0.35, r * 0.22 * grow, r * 0.3 * grow, -0.5, 0, 7); c.fill();
+      if (f.eaten === undefined && performance.now() - f.t < 4000) this.label('fig', x + r + 4, y + 4, COL.text, 'left');
+    }
     get active() { return this.visible && !this.paused && !document.hidden && (!MonkeyLeap2.reduced || this.forcePlay); }
     still() {
       let g = 0;
