@@ -42,6 +42,8 @@
     var open = !ro.classList.contains('open');
     setMore(open);
     try { localStorage.setItem(mkey, open ? '1' : '0'); } catch (e) {}
+    // the plots were last drawn while folded away, at zero width, so draw them again at their real size
+    if (open) { try { sim.chartDraw(); } catch (e) {} try { sim.drawSpark(); } catch (e) {} }
     MonkeyLeap2.tick();
   });
   MonkeyLeap2.tick();

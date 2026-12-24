@@ -9,7 +9,7 @@ tags: [natures athletes, gecko, adhesion, biomechanics, tail]
 <b>Nature's Athletes</b>, post two. Each post takes one animal and one remarkable movement skill, and asks what physics, biomechanics and neuroscience each have to say about it. The boxes marked <i>Going deeper</i> are optional extra depth for specialists.
 </div>
 
-Anyone who has spent an evening in a warm country has seen it. A small lizard runs straight up a wall, crosses onto the ceiling, and stops there, upside down, perfectly at ease. Then it turns its head, waits, and darts off after an insect. It does this on painted plaster, on wood, and on glass that a fly would struggle to hold on to.
+Anyone who has spent an evening in a warm country has seen it. A small lizard runs straight up a wall, crosses onto the ceiling, and stops there, upside down, perfectly at ease. Then it turns its head, waits, and darts off after an insect. It does this on painted plaster, on wood, and on smooth glass.
 
 There is no glue on a gecko's feet. There are no suction cups and no claws digging into glass. Yet the same feet that hold the animal on the ceiling let go cleanly, many times a second, as it runs. Sticking is only half of the problem. A foot that sticks well and cannot let go is a trap. The gecko solves both halves at once, and the way it does so says something interesting about how much of movement control can be built into the body itself.
 
